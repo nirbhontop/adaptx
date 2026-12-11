@@ -1,0 +1,122 @@
+"""Optional OpenAI-compatible LLM provider.
+
+The provider is disabled unless PARADOX_LLM_BASE_URL, PARADOX_LLM_API_KEY and
+PARADOX_LLM_MODEL are set. All structured outputs are validated before use.
+The default local pipeline does not call an external model and never invents a
+source citation.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+from typing import Any
+
+import httpx
+
+from ..config import settings
+
+logger = logging.getLogger(__name__)
+
+
+class LLMUnavailable(RuntimeError):
+    pass
+
+
+class LLMValidationError(RuntimeError):
+    pass
+
+
+def _extract_json(text: str) -> Any:
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        stripped = re.sub(r"^```(?:json)?\s*", "", stripped, flags=re.IGNORECASE)
+        stripped = re.sub(r"\s*```$", "", stripped)
+    try:
+        return json.loads(stripped)
+    except json.JSONDecodeError:
+        start = stripped.find("{")
+        end = stripped.rfind("}")
+        if start >= 0 and end > start:
+            try:
+                return json.loads(stripped[start : end + 1])
+            except json.JSONDecodeError as exc:
+                raise LLMValidationError("Provider returned malformed JSON.") from exc
+        raise LLMValidationError("Provider did not return JSON.")
+
+
+class LLMClient:
+    def __init__(self) -> None:
+        self.base_url = settings.llm_base_url
+        self.api_key = settings.llm_api_key
+        self.model = settings.llm_model
+        self.timeout = settings.llm_timeout_seconds
+
+    @property
+    def configured(self) -> bool:
+        return settings.llm_configured
+
+    def _client(self) -> httpx.Client:
+        if not self.configured:
+            raise LLMUnavailable("No LLM provider is configured.")
+        return httpx.Client(
+            base_url=self.base_url,
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+            },
+            timeout=self.timeout,
+        )
+
+    def complete(
+        self,
+        system: str,
+        user: str,
+        *,
+        temperature: float = 0.1,
+        max_tokens: int | None = None,
+        json_mode: bool = False,
+    ) -> str:
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "temperature": temperature,
+            "max_tokens": max_tokens or settings.llm_max_tokens,
+        }
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
+        try:
+            with self._client() as client:
+                response = client.post("/chat/completions", json=payload)
+                response.raise_for_status()
+                data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except httpx.HTTPError as exc:
+            logger.warning("LLM provider request failed: %s", exc)
+            raise LLMUnavailable(f"LLM provider request failed: {exc}") from exc
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LLMValidationError("Provider response did not match the chat-completions schema.") from exc
+
+    def complete_json(self, system: str, user: str, *, temperature: float = 0.0) -> Any:
+        content = self.complete(system, user, temperature=temperature, json_mode=True)
+        return _extract_json(content)
+
+
+def get_llm_client() -> LLMClient:
+    return LLMClient()
+
+
+LLM_EXTRACTION_SYSTEM = """You are a scientific evidence extraction component.
+Return JSON only. Never invent paper titles, DOIs, quotations, numeric findings,
+or causal relationships that are not explicitly supported by the supplied text.
+Distinguish correlation/association from mechanism-based inference and causal
+evidence. A generated inference must be labelled 'mechanism_inference' and
+must not be presented as a finding of the source."""
+
+LLM_ANALYSIS_SYSTEM = """You are a climate-adaptation research planner. Extract only
+the intervention features clearly stated or reasonably implied by the user's
+description. Return JSON only. Do not claim that a hypothesis is proven. Mark
+uncertain fields with an empty list rather than inventing values."""

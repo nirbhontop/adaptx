@@ -1,0 +1,53 @@
+{
+  "benchmark": {
+    "total_relationships": 48,
+    "found": 48,
+    "citation_ok": 48,
+    "verbatim_excerpt_ok": 48,
+    "integrity_rate": 1.0,
+    "failures": [],
+    "status_counts": {
+      "verified": 48
+    }
+  },
+  "graph": {
+    "documents": 31,
+    "relationships": 79,
+    "inferred_edges": 15,
+    "inferred_labelled_rate": 1.0
+  },
+  "pathway_cases": [
+    {
+      "case": "Nepal Middle Hills forest-water pathway",
+      "passed": true,
+      "detail": "top=indirectly_supported"
+    },
+    {
+      "case": "Nepal forest analysis includes verification case",
+      "passed": true,
+      "detail": "classes=['hypothesis_requiring_verification', 'indirectly_supported']"
+    },
+    {
+      "case": "Karnali hydropower sediment pathway",
+      "passed": true,
+      "detail": "1 matching pathways"
+    },
+    {
+      "case": "Karnali biodiversity pathway",
+      "passed": true,
+      "detail": "classes=['hypothesis_requiring_verification', 'indirectly_supported']"
+    },
+    {
+      "case": "Terai embankment contradiction detection",
+      "passed": true,
+      "detail": "classes=['contradicted_by_evidence', 'hypothesis_requiring_verification']"
+    },
+    {
+      "case": "Terai downstream risk pathway",
+      "passed": true,
+      "detail": "4 matching pathways"
+    }
+  ],
+  "pass": true,
+  "notice": "Curation regression benchmark only. A passing run does not validate the scientific relationships, the demo parameter ranges, or any policy recommendation."
+}

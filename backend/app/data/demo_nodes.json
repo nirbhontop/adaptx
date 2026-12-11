@@ -1,0 +1,1249 @@
+[
+  {
+    "id": "int_afforestation",
+    "label": "Afforestation / reforestation",
+    "node_type": "intervention",
+    "description": "Establishment of trees on previously non-forest land, including native and non-native plantations and forest restoration.",
+    "aliases": [
+      "afforestation",
+      "reforestation",
+      "tree plantation",
+      "plantations",
+      "forest restoration",
+      "native tree plantation",
+      "non-native tree plantation",
+      "community forestry"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_hydropower",
+    "label": "Hydropower development",
+    "node_type": "intervention",
+    "description": "Construction or expansion of hydropower dams and reservoirs, including storage and run-of-river schemes.",
+    "aliases": [
+      "hydropower",
+      "hydroelectric",
+      "dam",
+      "reservoir",
+      "run-of-river",
+      "storage hydropower"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_flood_embankment",
+    "label": "Flood embankments / levees",
+    "node_type": "intervention",
+    "description": "Structural flood protection that confines river flow and separates rivers from parts of their floodplain.",
+    "aliases": [
+      "flood embankment",
+      "embankments",
+      "levee",
+      "levees",
+      "dyke",
+      "flood wall",
+      "flood protection infrastructure"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_agricultural_adaptation",
+    "label": "Agricultural adaptation",
+    "node_type": "intervention",
+    "description": "Farm-level and landscape practices intended to reduce climate vulnerability, such as conservation agriculture, agroforestry and soil restoration.",
+    "aliases": [
+      "conservation agriculture",
+      "climate-smart agriculture",
+      "agroforestry",
+      "soil conservation",
+      "agricultural adaptation",
+      "adaptive farming",
+      "water harvesting"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_urban_cooling",
+    "label": "Urban cooling / green infrastructure",
+    "node_type": "intervention",
+    "description": "Urban tree planting, shade infrastructure and green-blue systems intended to reduce heat exposure.",
+    "aliases": [
+      "urban cooling",
+      "urban greening",
+      "urban tree planting",
+      "green infrastructure",
+      "shade trees",
+      "cool roofs",
+      "urban heat adaptation"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_wetland_restoration",
+    "label": "Wetland restoration",
+    "node_type": "intervention",
+    "description": "Rehabilitation of wetlands, floodplain wetlands, marshes and peatlands to restore ecological and hydrological functions.",
+    "aliases": [
+      "wetland restoration",
+      "wetland rehabilitation",
+      "peatland restoration",
+      "marsh restoration",
+      "floodplain restoration"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_solar_energy",
+    "label": "Utility-scale solar energy",
+    "node_type": "intervention",
+    "description": "Development of utility-scale photovoltaic or concentrating solar power, including associated land-use change.",
+    "aliases": [
+      "solar energy",
+      "solar farm",
+      "photovoltaic",
+      "utility-scale solar",
+      "renewable energy infrastructure"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_native_restoration",
+    "label": "Native-species forest restoration",
+    "node_type": "intervention",
+    "description": "Restoration using native species and structurally complex forest communities.",
+    "aliases": [
+      "native restoration",
+      "native forest restoration",
+      "native species plantation",
+      "ecological restoration"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_monoculture_plantation",
+    "label": "Monoculture plantation",
+    "node_type": "intervention",
+    "description": "Even-aged, single-species tree plantation, often selected for rapid wood production.",
+    "aliases": [
+      "monoculture plantation",
+      "single-species plantation",
+      "commercial plantation",
+      "exotic plantation"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_assisted_regeneration",
+    "label": "Assisted natural regeneration",
+    "node_type": "intervention",
+    "description": "Protection and facilitation of natural regeneration with limited planting and low soil disturbance.",
+    "aliases": [
+      "assisted natural regeneration",
+      "ANR",
+      "assisted regeneration",
+      "natural regeneration"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "int_watershed_restoration",
+    "label": "Integrated watershed restoration",
+    "node_type": "intervention",
+    "description": "Combination of vegetation, soil and water interventions across a catchment rather than a single plot.",
+    "aliases": [
+      "watershed restoration",
+      "catchment restoration",
+      "integrated watershed management"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "mech_forest_water_use",
+    "label": "Forest water use and evapotranspiration",
+    "node_type": "mechanism",
+    "description": "Water movement from soil and vegetation to the atmosphere through evaporation and transpiration.",
+    "aliases": [
+      "forest water use",
+      "evapotranspiration",
+      "transpiration",
+      "evaporative cooling"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "mech_canopy_shade",
+    "label": "Canopy shade and evaporative cooling",
+    "node_type": "mechanism",
+    "description": "Shade, interception and evapotranspiration that modify urban surface and air temperatures.",
+    "aliases": [
+      "canopy shade",
+      "shade",
+      "evaporative cooling",
+      "tree cover cooling"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "mech_urban_irrigation",
+    "label": "Urban tree irrigation demand",
+    "node_type": "mechanism",
+    "description": "Supplemental water required to maintain urban trees where rainfall and soil storage are insufficient.",
+    "aliases": [
+      "irrigation",
+      "street tree water requirement",
+      "supplemental irrigation"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "mech_flood_teleconnection",
+    "label": "Flood teleconnection",
+    "node_type": "mechanism",
+    "description": "Nonlocal redistribution or amplification of flood risk caused by embankments away from the protected area.",
+    "aliases": [
+      "flood teleconnection",
+      "nonlocal flood effect",
+      "downstream embankment effect"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "mech_levee_effect",
+    "label": "Levee development feedback",
+    "node_type": "mechanism",
+    "description": "Behavioral and land-use response in which protection is perceived as reducing risk and attracts floodplain development.",
+    "aliases": [
+      "levee effect",
+      "residual risk feedback",
+      "floodplain development pressure"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "mech_floodplain_disconnection",
+    "label": "Floodplain disconnection",
+    "node_type": "mechanism",
+    "description": "Loss of hydrologic connectivity between a river and its floodplain caused by structural works and flow regulation.",
+    "aliases": [
+      "floodplain disconnection",
+      "hydrologic disconnection",
+      "lost flood pulse"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "mech_sediment_trapping",
+    "label": "Reservoir sediment trapping",
+    "node_type": "mechanism",
+    "description": "Deposition of sediment behind a dam that interrupts downstream sediment transport.",
+    "aliases": [
+      "sediment trapping",
+      "reservoir sedimentation",
+      "sediment starvation"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_evapotranspiration",
+    "label": "Evapotranspiration",
+    "node_type": "variable",
+    "description": "Combined evaporation and plant transpiration from a land surface.",
+    "aliases": [
+      "ET",
+      "evapotranspiration",
+      "evaporative flux"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_water_yield",
+    "label": "Annual water yield / streamflow",
+    "node_type": "variable",
+    "description": "Catchment runoff and streamflow available downstream over a year.",
+    "aliases": [
+      "water yield",
+      "streamflow",
+      "annual runoff",
+      "runoff"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_low_flow",
+    "label": "Low flow",
+    "node_type": "variable",
+    "description": "Dry-season or low-flow discharge sustained between rainfall events.",
+    "aliases": [
+      "low flow",
+      "dry-season flow",
+      "baseflow"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_water_availability",
+    "label": "Water availability",
+    "node_type": "variable",
+    "description": "Accessible freshwater supply for ecosystems, agriculture, energy and households.",
+    "aliases": [
+      "water availability",
+      "freshwater availability",
+      "water supply"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_groundwater_recharge",
+    "label": "Groundwater recharge",
+    "node_type": "variable",
+    "description": "Infiltration that reaches and replenishes groundwater storage.",
+    "aliases": [
+      "groundwater recharge",
+      "aquifer recharge",
+      "subsurface storage"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_soil_infiltration",
+    "label": "Soil infiltration",
+    "node_type": "variable",
+    "description": "Movement of water into soil, influencing overland flow and subsurface storage.",
+    "aliases": [
+      "infiltration",
+      "soil water entry",
+      "hydraulic conductivity"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_soil_salinity",
+    "label": "Soil salinity",
+    "node_type": "variable",
+    "description": "Accumulation of soluble salts in soil to levels that can affect vegetation and crops.",
+    "aliases": [
+      "salinization",
+      "salinisation",
+      "soil salinity",
+      "salt accumulation"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_carbon_storage",
+    "label": "Carbon storage",
+    "node_type": "variable",
+    "description": "Carbon retained in vegetation, litter, soil or wetland sediment.",
+    "aliases": [
+      "carbon storage",
+      "carbon sequestration",
+      "soil carbon",
+      "forest carbon",
+      "peat carbon"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_terrestrial_carbon",
+    "label": "Terrestrial carbon",
+    "node_type": "variable",
+    "description": "Carbon stocks in vegetation and soils of terrestrial ecosystems.",
+    "aliases": [
+      "terrestrial carbon",
+      "land carbon",
+      "soil organic carbon"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_soil_organic_carbon",
+    "label": "Soil organic carbon",
+    "node_type": "variable",
+    "description": "Organic carbon held in the soil pool.",
+    "aliases": [
+      "soil organic carbon",
+      "SOC",
+      "soil carbon"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_crop_yield",
+    "label": "Crop yield",
+    "node_type": "variable",
+    "description": "Harvested crop output per unit area.",
+    "aliases": [
+      "crop yield",
+      "agricultural yield",
+      "food production"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_sediment_transport",
+    "label": "Sediment transport",
+    "node_type": "variable",
+    "description": "Downstream movement of mineral sediment along a river network.",
+    "aliases": [
+      "sediment transport",
+      "sediment flux",
+      "sediment continuity"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_downstream_sediment",
+    "label": "Downstream sediment supply",
+    "node_type": "variable",
+    "description": "Sediment delivered to downstream reaches, floodplains and deltas.",
+    "aliases": [
+      "downstream sediment",
+      "sediment supply",
+      "sediment delivery"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_river_channel_habitat",
+    "label": "River channel and bed habitat",
+    "node_type": "variable",
+    "description": "Physical channel, bed and substrate conditions used by river organisms.",
+    "aliases": [
+      "channel habitat",
+      "riverbed habitat",
+      "substrate habitat",
+      "aquatic habitat"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_river_connectivity",
+    "label": "River connectivity",
+    "node_type": "variable",
+    "description": "Longitudinal and lateral connection of river reaches, habitats and migration routes.",
+    "aliases": [
+      "river connectivity",
+      "hydrologic connectivity",
+      "fish passage"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_fish_habitat",
+    "label": "Fish habitat",
+    "node_type": "variable",
+    "description": "Habitat conditions supporting fish spawning, feeding, refuge and migration.",
+    "aliases": [
+      "fish habitat",
+      "spawning habitat",
+      "migration habitat"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_reservoir_methane",
+    "label": "Reservoir methane emissions",
+    "node_type": "variable",
+    "description": "Methane emitted from reservoir surfaces and associated dam operations.",
+    "aliases": [
+      "reservoir methane",
+      "reservoir CH4",
+      "reservoir emissions"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_wetland_methane",
+    "label": "Wetland methane emissions",
+    "node_type": "variable",
+    "description": "Methane produced in saturated wetland soils and emitted to the atmosphere.",
+    "aliases": [
+      "wetland methane",
+      "marsh methane",
+      "peatland methane"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_atmospheric_ghg",
+    "label": "Atmospheric greenhouse gases",
+    "node_type": "variable",
+    "description": "Atmospheric concentration of greenhouse gases, including carbon dioxide, methane and nitrous oxide.",
+    "aliases": [
+      "greenhouse gases",
+      "GHG",
+      "atmospheric carbon"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_climate_forcing",
+    "label": "Climate forcing",
+    "node_type": "variable",
+    "description": "Radiative forcing that changes Earth energy balance and contributes to warming.",
+    "aliases": [
+      "climate forcing",
+      "radiative forcing",
+      "warming effect"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_flood_peak",
+    "label": "Flood peak",
+    "node_type": "variable",
+    "description": "Maximum discharge or water level during a flood event.",
+    "aliases": [
+      "flood peak",
+      "peak discharge",
+      "flood stage"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_flood_abatement",
+    "label": "Flood-peak attenuation",
+    "node_type": "variable",
+    "description": "Reduction of downstream flood peaks through storage, roughness or floodplain connection.",
+    "aliases": [
+      "flood abatement",
+      "flood attenuation",
+      "flood storage"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_floodplain_connectivity",
+    "label": "Floodplain connectivity",
+    "node_type": "variable",
+    "description": "Hydrologic and ecological connection between river and floodplain.",
+    "aliases": [
+      "floodplain connectivity",
+      "hydrologic connection",
+      "flood pulse"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_floodplain_habitat",
+    "label": "Floodplain habitat",
+    "node_type": "variable",
+    "description": "Wetland, riparian and floodplain habitat maintained by seasonal inundation and connectivity.",
+    "aliases": [
+      "floodplain habitat",
+      "riparian habitat",
+      "wetland habitat"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_floodplain_development",
+    "label": "Floodplain development",
+    "node_type": "variable",
+    "description": "Construction and occupation of land within flood-prone areas.",
+    "aliases": [
+      "floodplain development",
+      "floodplain urban expansion",
+      "development in flood zones"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_exposure_flooding",
+    "label": "Flood exposure",
+    "node_type": "variable",
+    "description": "People, assets and infrastructure located within a flood-prone area.",
+    "aliases": [
+      "flood exposure",
+      "population exposed to flooding",
+      "assets at risk"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_urban_temperature",
+    "label": "Urban temperature",
+    "node_type": "variable",
+    "description": "Air and surface temperature in the urban environment.",
+    "aliases": [
+      "urban temperature",
+      "urban heat",
+      "air temperature"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_heat_exposure",
+    "label": "Heat exposure",
+    "node_type": "variable",
+    "description": "Human exposure to high ambient heat, including duration and intensity.",
+    "aliases": [
+      "heat exposure",
+      "extreme heat exposure",
+      "heat stress"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_cooling_energy_demand",
+    "label": "Cooling energy demand",
+    "node_type": "variable",
+    "description": "Electricity or fuel used for space cooling.",
+    "aliases": [
+      "cooling demand",
+      "air-conditioning demand",
+      "cooling energy"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_energy_demand",
+    "label": "Energy demand",
+    "node_type": "variable",
+    "description": "Total energy required for buildings, industry and other uses.",
+    "aliases": [
+      "energy demand",
+      "electricity demand",
+      "energy use"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_urban_water_demand",
+    "label": "Urban water demand",
+    "node_type": "variable",
+    "description": "Municipal and landscape water use in an urban area.",
+    "aliases": [
+      "urban water demand",
+      "municipal water use",
+      "urban water footprint"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_land_use_change",
+    "label": "Land-use / land-cover change",
+    "node_type": "variable",
+    "description": "Conversion of land cover for a new use, with associated habitat and carbon effects.",
+    "aliases": [
+      "land use change",
+      "land cover change",
+      "land conversion"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_habitat_quality",
+    "label": "Habitat quality",
+    "node_type": "variable",
+    "description": "Capacity of a site to support viable populations and ecological communities.",
+    "aliases": [
+      "habitat quality",
+      "habitat condition",
+      "ecological condition"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_biodiversity",
+    "label": "Biodiversity",
+    "node_type": "variable",
+    "description": "Variety and abundance of species and ecological communities.",
+    "aliases": [
+      "biodiversity",
+      "species diversity",
+      "ecological diversity"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_water_quality",
+    "label": "Water quality",
+    "node_type": "variable",
+    "description": "Physical, chemical and biological condition of water for ecosystems and people.",
+    "aliases": [
+      "water quality",
+      "nutrient retention",
+      "pollutant removal"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_water_provisioning",
+    "label": "Water provisioning",
+    "node_type": "variable",
+    "description": "Ecosystem contribution to reliable water supply.",
+    "aliases": [
+      "water provisioning",
+      "water supply service",
+      "hydrological service"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_erosion_control",
+    "label": "Soil erosion control",
+    "node_type": "variable",
+    "description": "Reduction of soil loss by vegetation cover and land management.",
+    "aliases": [
+      "erosion control",
+      "soil retention",
+      "reduced erosion"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_wood_production",
+    "label": "Wood production",
+    "node_type": "variable",
+    "description": "Biomass harvest for timber, fuel and other wood products.",
+    "aliases": [
+      "wood production",
+      "timber yield",
+      "biomass production"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_energy_supply",
+    "label": "Energy supply",
+    "node_type": "variable",
+    "description": "Available electricity or fuel from an energy system.",
+    "aliases": [
+      "energy supply",
+      "electricity generation",
+      "power supply"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_fossil_dependence",
+    "label": "Fossil-fuel dependence",
+    "node_type": "variable",
+    "description": "Share of energy or electricity supplied by fossil fuels.",
+    "aliases": [
+      "fossil dependence",
+      "fossil fuel dependence",
+      "carbon-intensive energy"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_urban_irrigation_demand",
+    "label": "Urban landscape irrigation demand",
+    "node_type": "variable",
+    "description": "Water applied to maintain urban vegetation beyond rainfall.",
+    "aliases": [
+      "irrigation demand",
+      "urban irrigation",
+      "landscape water requirement"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "out_agricultural_vulnerability",
+    "label": "Agricultural vulnerability",
+    "node_type": "outcome",
+    "description": "Sensitivity of farming systems and livelihoods to water, soil and climate stress.",
+    "aliases": [
+      "agricultural vulnerability",
+      "farm vulnerability",
+      "crop vulnerability"
+    ],
+    "geo_scope": "global",
+    "is_adverse": true
+  },
+  {
+    "id": "out_water_stress",
+    "label": "Water stress",
+    "node_type": "outcome",
+    "description": "Demand for water exceeds reliable supply or water quality constraints, affecting people and ecosystems.",
+    "aliases": [
+      "water stress",
+      "water scarcity",
+      "water shortage"
+    ],
+    "geo_scope": "global",
+    "is_adverse": true
+  },
+  {
+    "id": "out_biodiversity_loss",
+    "label": "Biodiversity loss",
+    "node_type": "outcome",
+    "description": "Decline in species, populations or ecological communities.",
+    "aliases": [
+      "biodiversity loss",
+      "species loss",
+      "habitat loss"
+    ],
+    "geo_scope": "global",
+    "is_adverse": true
+  },
+  {
+    "id": "out_climate_change_amplification",
+    "label": "Climate-change amplification",
+    "node_type": "outcome",
+    "description": "Additional greenhouse forcing that offsets or delays climate mitigation.",
+    "aliases": [
+      "climate change amplification",
+      "additional warming",
+      "emissions penalty"
+    ],
+    "geo_scope": "global",
+    "is_adverse": true
+  },
+  {
+    "id": "out_flood_disaster_risk",
+    "label": "Flood disaster risk",
+    "node_type": "outcome",
+    "description": "Potential for harm from flooding to people, assets and livelihoods.",
+    "aliases": [
+      "flood disaster risk",
+      "flood risk",
+      "downstream flood risk"
+    ],
+    "geo_scope": "global",
+    "is_adverse": true
+  },
+  {
+    "id": "out_heat_vulnerability",
+    "label": "Heat vulnerability",
+    "node_type": "outcome",
+    "description": "Risk of illness, mortality or reduced wellbeing from heat exposure.",
+    "aliases": [
+      "heat vulnerability",
+      "heat health risk",
+      "heat stress vulnerability"
+    ],
+    "geo_scope": "global",
+    "is_adverse": true
+  },
+  {
+    "id": "out_food_insecurity",
+    "label": "Food insecurity",
+    "node_type": "outcome",
+    "description": "Insufficient reliable access to sufficient, safe and nutritious food.",
+    "aliases": [
+      "food insecurity",
+      "food security risk",
+      "hunger risk"
+    ],
+    "geo_scope": "global",
+    "is_adverse": true
+  },
+  {
+    "id": "out_livelihood_loss",
+    "label": "Livelihood loss",
+    "node_type": "outcome",
+    "description": "Loss of income, subsistence or economic opportunity for affected households.",
+    "aliases": [
+      "livelihood loss",
+      "income loss",
+      "economic vulnerability"
+    ],
+    "geo_scope": "global",
+    "is_adverse": true
+  },
+  {
+    "id": "eco_forest",
+    "label": "Forest ecosystem",
+    "node_type": "ecosystem",
+    "description": "Forest vegetation and associated soil and biodiversity.",
+    "aliases": [
+      "forest",
+      "forest ecosystem",
+      "woodland"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "eco_himalayan_watershed",
+    "label": "Himalayan watershed",
+    "node_type": "ecosystem",
+    "description": "Mountain catchment in the Hindu Kush Himalaya with snow, glacier, forest and river systems.",
+    "aliases": [
+      "Himalayan watershed",
+      "mountain watershed",
+      "HKH catchment"
+    ],
+    "geo_scope": "Nepal / Hindu Kush Himalaya",
+    "is_adverse": false
+  },
+  {
+    "id": "eco_floodplain",
+    "label": "Floodplain ecosystem",
+    "node_type": "ecosystem",
+    "description": "Seasonally inundated river margin maintained by flow variability and sediment delivery.",
+    "aliases": [
+      "floodplain",
+      "riparian floodplain",
+      "river floodplain"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "eco_river",
+    "label": "River ecosystem",
+    "node_type": "ecosystem",
+    "description": "Flowing freshwater system with connected channel, floodplain and groundwater habitats.",
+    "aliases": [
+      "river",
+      "river ecosystem",
+      "freshwater ecosystem"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "eco_urban",
+    "label": "Urban green space",
+    "node_type": "ecosystem",
+    "description": "Vegetated and engineered green-blue spaces in cities.",
+    "aliases": [
+      "urban green space",
+      "urban ecosystem",
+      "green infrastructure"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "eco_wetland",
+    "label": "Wetland ecosystem",
+    "node_type": "ecosystem",
+    "description": "Saturated or periodically saturated land supporting wetland vegetation and processes.",
+    "aliases": [
+      "wetland",
+      "marsh",
+      "peatland",
+      "fen"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "eco_agroecosystem",
+    "label": "Agroecosystem",
+    "node_type": "ecosystem",
+    "description": "Cultivated land and associated soils, water and biodiversity.",
+    "aliases": [
+      "agriculture",
+      "cropland",
+      "farmland"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "loc_nepal",
+    "label": "Nepal",
+    "node_type": "location",
+    "description": "Country setting for the initial research mode.",
+    "aliases": [
+      "Nepal",
+      "Federal Democratic Republic of Nepal"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "loc_nepal_midhills",
+    "label": "Nepal Middle Hills",
+    "node_type": "location",
+    "description": "Mid-elevation hill region of Nepal, including the Roshi Khola and Kavre study landscape.",
+    "aliases": [
+      "Middle Hills",
+      "mid-hills",
+      "Nepal mid-hills",
+      "Kavre",
+      "Roshi Khola"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "loc_karnali_basin",
+    "label": "Karnali Basin",
+    "node_type": "location",
+    "description": "Large river basin in western Nepal with glacier-fed and monsoon-fed tributaries.",
+    "aliases": [
+      "Karnali",
+      "Karnali Basin",
+      "Karnali River"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "loc_koshi_basin",
+    "label": "Koshi Basin",
+    "node_type": "location",
+    "description": "Transboundary river basin in eastern Nepal with high flood and sediment dynamics.",
+    "aliases": [
+      "Koshi",
+      "Kosi",
+      "Koshi Basin",
+      "Saptakoshi"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "loc_terai",
+    "label": "Terai floodplain",
+    "node_type": "location",
+    "description": "Lowland Indo-Gangetic plain in southern Nepal, exposed to monsoon river flooding.",
+    "aliases": [
+      "Terai",
+      "Terai floodplain",
+      "southern Nepal"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "loc_kathmandu_valley",
+    "label": "Kathmandu Valley",
+    "node_type": "location",
+    "description": "Urbanised Himalayan valley containing Nepal's largest urban population.",
+    "aliases": [
+      "Kathmandu",
+      "Kathmandu Valley",
+      "Kathmandu city"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "loc_himalaya",
+    "label": "Himalaya",
+    "node_type": "location",
+    "description": "Mountain range spanning the Hindu Kush Himalaya, including glacier and snow stores.",
+    "aliases": [
+      "Himalaya",
+      "Himalayan region",
+      "Hindu Kush Himalaya",
+      "HKH"
+    ],
+    "geo_scope": "Asia / Hindu Kush Himalaya",
+    "is_adverse": false
+  },
+  {
+    "id": "pop_downstream_farmers",
+    "label": "Downstream farming households",
+    "node_type": "population",
+    "description": "Farming households dependent on river water and soil moisture downstream of an intervention.",
+    "aliases": [
+      "downstream farmers",
+      "farming households",
+      "agricultural communities"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "pop_downstream_communities",
+    "label": "Downstream communities",
+    "node_type": "population",
+    "description": "Settlements and households located downstream of a river intervention.",
+    "aliases": [
+      "downstream communities",
+      "floodplain communities",
+      "river communities"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "pop_urban_residents",
+    "label": "Urban residents",
+    "node_type": "population",
+    "description": "People living in cities exposed to heat and dependent on municipal water.",
+    "aliases": [
+      "urban residents",
+      "city residents",
+      "urban population"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "pop_fish_dependent_communities",
+    "label": "Fishing communities",
+    "node_type": "population",
+    "description": "Households whose food and income depend on river and wetland fisheries.",
+    "aliases": [
+      "fishing communities",
+      "fishers",
+      "fish-dependent communities"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "pop_wetland_users",
+    "label": "Wetland-dependent households",
+    "node_type": "population",
+    "description": "Households using wetland plants, fish and water for subsistence and income.",
+    "aliases": [
+      "wetland communities",
+      "wetland users",
+      "marsh-dependent households"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "sec_agriculture",
+    "label": "Agriculture sector",
+    "node_type": "sector",
+    "description": "Crop and livestock production systems and their supporting livelihoods.",
+    "aliases": [
+      "agriculture",
+      "farming",
+      "agri-food system"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "sec_water_supply",
+    "label": "Water supply sector",
+    "node_type": "sector",
+    "description": "Municipal, agricultural and ecosystem water delivery systems.",
+    "aliases": [
+      "water supply",
+      "water sector",
+      "water services"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "sec_hydropower",
+    "label": "Hydropower sector",
+    "node_type": "sector",
+    "description": "Electricity generation and infrastructure dependent on river flow and sediment regimes.",
+    "aliases": [
+      "hydropower sector",
+      "hydroelectric sector",
+      "power sector"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "sec_fisheries",
+    "label": "Fisheries sector",
+    "node_type": "sector",
+    "description": "Wild-capture freshwater fisheries and associated livelihoods.",
+    "aliases": [
+      "fisheries",
+      "freshwater fisheries",
+      "river fisheries"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "sec_energy",
+    "label": "Energy sector",
+    "node_type": "sector",
+    "description": "Production, distribution and use of energy.",
+    "aliases": [
+      "energy sector",
+      "electricity sector",
+      "power system"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false
+  },
+  {
+    "id": "var_downstream_flood_risk",
+    "label": "Downstream flood risk",
+    "node_type": "variable",
+    "description": "Flood hazard and potential harm in communities downstream of an intervention.",
+    "aliases": [
+      "downstream flood risk",
+      "downstream flooding",
+      "flood risk transfer"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  },
+  {
+    "id": "var_food_security",
+    "label": "Food security",
+    "node_type": "variable",
+    "description": "Reliable access to sufficient and nutritious food at household and regional scales.",
+    "aliases": [
+      "food security",
+      "food access",
+      "food availability"
+    ],
+    "geo_scope": "global",
+    "is_adverse": false
+  }
+]

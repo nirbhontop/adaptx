@@ -1,0 +1,31 @@
+services:
+  paradox:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PARADOX_ENV: production
+      PARADOX_DATABASE_URL: sqlite:////data/paradox.db
+      PARADOX_SEED_DEMO: "true"
+      # Optional provider:
+      # PARADOX_LLM_BASE_URL: http://host.docker.internal:11434/v1
+      # PARADOX_LLM_API_KEY: local
+      # PARADOX_LLM_MODEL: llama3.1
+    volumes:
+      - paradox_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import httpx; httpx.get('http://127.0.0.1:8000/api/health', timeout=4).raise_for_status()",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  paradox_data:

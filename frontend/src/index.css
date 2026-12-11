@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-ink-950 text-slate-200 antialiased;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 15% -10%, rgba(95, 168, 135, 0.13), transparent),
+    radial-gradient(ellipse 60% 50% at 95% 0%, rgba(105, 166, 216, 0.09), transparent),
+    linear-gradient(180deg, #070b10 0%, #080d13 60%, #070b10 100%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(127, 182, 154, 0.3);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a3d50 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #2a3d50;
+  border-radius: 999px;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-ink-700/80 bg-ink-900/70 shadow-panel backdrop-blur;
+  }
+
+  .panel-flat {
+    @apply rounded-xl border border-ink-700/70 bg-ink-900/50;
+  }
+
+  .panel-hover {
+    @apply transition hover:border-moss-600/50 hover:bg-ink-850/80;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition focus:outline-none focus:ring-1 focus:ring-moss-500/60 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn border-moss-500/60 bg-moss-600/80 text-ink-950 hover:bg-moss-500;
+  }
+
+  .btn-ghost {
+    @apply btn border-ink-600 bg-ink-850/60 text-slate-200 hover:border-ink-600 hover:bg-ink-700/60;
+  }
+
+  .btn-ember {
+    @apply btn border-ember-500/50 bg-ember-600/80 text-ink-950 hover:bg-ember-500;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-ink-600 bg-ink-900/80 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-moss-500 focus:outline-none focus:ring-1 focus:ring-moss-500/40;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium;
+  }
+
+  .table-head {
+    @apply font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500;
+  }
+
+  .link {
+    @apply text-moss-400 underline decoration-moss-600/40 underline-offset-2 transition hover:text-moss-400/80 hover:decoration-moss-400;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.4s ease both;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
