@@ -1,7 +1,7 @@
 # Evaluation
 
 This document reports what has been measured, what has not, and how to reproduce each result.
-The central claim is deliberately narrow: PARADOX is **internally consistent and
+The central claim is deliberately narrow: ADAPT-X is **internally consistent and
 provenance-checkable**, not scientifically validated.
 
 ## 1. Curation regression benchmark
@@ -27,7 +27,7 @@ appear verbatim in the cited abstract.
 | Citation match | 48 / 48 |
 | Verbatim excerpt match | 48 / 48 |
 | Integrity rate | **1.00** |
-| Inferred edges in graph | 15 |
+| Inferred edges in graph | 53 |
 | Inferred-labelling rate on inference-class edges | **1.00** |
 | Pathway invariant cases | 6 / 6 passed |
 | Overall | **pass** |
@@ -62,19 +62,35 @@ holdout.
 
 ## 2. Test suite
 
-`backend/tests` holds 28 tests covering:
+`backend/tests` holds 83 tests covering:
 
 - Health, system status and the mixed-type modes contract.
 - Document listing, detail and 404 handling.
 - Upload extraction: deterministic rules, provider success with verified excerpts, provider failure
   fallback, and `use_llm=false` ignoring a configured provider.
+- Upload runtime: the ingest route runs off the event loop, provider extraction honours its chunk
+  cap and stops when the wall-clock budget is spent.
 - Graph filtering, node detail and gap output.
 - Analysis extraction, creation, run, pathway listing, review transitions.
 - RAG query citation shape.
 - Simulation determinism (same seed → same medians) and bounds.
+- Correlated uncertainty: seeded reproducibility, triangular bounds, target-versus-realised
+  Spearman dependence, independent-mode near-zero dependence and API validation.
+- Counterfactual frames: baseline zero row, stress offsets, climate-stressed variants, seeded
+  equality and persisted history.
+- Geographic transferability: scope classification, monotone down-weighting, per-edge weights and
+  pathway summaries.
+- Validation: blinded export columns, honest empty state, CSV import/upsert, malformed-sheet
+  rejection, binary mapping, consensus, Cohen's kappa and Fleiss' kappa.
+- Authentication: env user parsing, credential checks, token round-trip, tamper, expiry, removed
+  user, role hierarchy and middleware enforcement of 401/403/404.
 - Pareto frontier monotonicity and seed reproducibility.
 - Seed idempotency (running twice does not duplicate rows).
 - Provider client: JSON-mode fallback, 429 retry, empty-content error, single-element array unwrap.
+- Live research: retrieval success feeding simulation inputs, total retrieval failure, provider rate
+  limits, invalid URLs, duplicate DOIs, missing publication dates, stale sources, geographic
+  mismatch, conflicting claims, rejected provider proposals, malformed provider responses, disabled
+  mode, cache expiry, analysis-scoped graph edges and URL validation.
 
 Run:
 
@@ -83,21 +99,23 @@ cd paradox/backend
 python -m pytest tests -q
 ```
 
-Latest run: **28 passed**. Note: in some PowerShell configurations pytest exits with code 1
-because of `NativeCommandError` wrapping while the report still reads `28 passed`; treat the
+Latest run: **83 passed**. Note: in some PowerShell configurations pytest exits with code 1
+because of `NativeCommandError` wrapping while the report still reads `83 passed`; treat the
 report line as authoritative and inspect stderr if the wrapper fires.
 
 ## 3. Pipeline behaviour observed in the demo workspace
 
 | Check | Observation |
 | --- | --- |
-| Seeded documents | 31 real OpenAlex/Crossref records; several metadata-only |
-| Seeded nodes / edges | 93 / 79 |
-| Inferred edges | 15, all flagged `is_inferred` |
-| Edges without a direct document | 24, surfaced as unsupported links |
+| Seeded documents | 38 real OpenAlex/Crossref records plus curated demo metadata; several metadata-only |
+| Seeded nodes / edges | 239 / 188 |
+| Inferred edges | 53, all flagged `is_inferred` |
+| Edges without a direct document | 62, surfaced as unsupported links |
 | Forest analysis pathways | 7; top score 29.7, `indirectly_supported` |
 | Hydropower analysis pathways | 3 |
 | Terai analysis pathways | 4, including one `contradicted_by_evidence` |
+| Kathmandu drainage pathways | 3; all `insufficient_evidence` (weak-evidence case) |
+| Himalayan roads pathways | 6; top `hypothesis_requiring_verification` |
 | Scenario determinism | Same seed and inputs reproduce identical medians |
 | Pareto comparison | Returns non-dominated set; no single winner asserted |
 | Retrieval | Returns verbatim excerpts with document IDs |
@@ -111,33 +129,47 @@ other way," not only produce plausible chains.
 
 The built frontend was exercised in a live browser against the running API:
 
-- Public site at `/`: live consequence receipt from `/api/analyses/{id}/pathways`, Field/Lab
-  toggle, Nepal site switching, quickstart tabs and the provider check button.
-- Workbench at `/dashboard`: metrics, recent analyses, Nepal site cards.
-- Analysis detail: pathways, score decomposition, review actions, scenario lab, comparison.
-- Evidence library: list, detail, upload with extraction-mode provenance.
-- Graph explorer: canvas render, filters, node detail, gap panel.
-- Evidence assistant: query, provider model display and citation display.
-- Methods page.
+- Dashboard: real metrics, recent assessments, Nepal site map and risk signals.
+- Proposal register and intervention intake: extraction, review fields, map picking, validation,
+  persistence and immediate pathway discovery.
+- Assessment workspace: all seven tabs, pathway review transitions, risk screening, scenario
+  simulation, alternative comparison, cited evidence and report preview.
+- Scenario laboratory: assessment selection, seeded simulation, history, Pareto comparison,
+  correlated-versus-independent switch, realised correlation table and counterfactual frames.
+- Independent validation: assessment selection, honest empty state, blinded CSV export and the
+  import form.
+- Evidence explorer: search/filter, record detail with cited edges, upload ingestion.
+- Causal graph explorer: canvas render, node inspector, filters, gap panel.
+- Reports: report register and print-ready report view with print CSS.
+- Methods: live system status and documented limits.
 
-All workbench routes (`/dashboard`, `/analyses`, `/analyses/new`, analysis detail, `/evidence`,
-`/graph`, `/assistant`, `/methods`) were checked after the Field/Lab restyle: correct page headings,
-no horizontal overflow at a 912 px viewport, no uncaught console errors, and no low-contrast text
-flags in either mode. Screenshots were not relied on as proof because the test browser window was
-not visible; DOM content, computed styles and network responses were checked instead.
+Pathway cards were verified to show per-edge geography and applicability percentages once the
+backend was rebuilt. Authentication screens and middleware were exercised through the API test
+suite; the login page builds but was not manually signed in during the recorded browser pass.
+
+All routes (`/dashboard`, `/assessments`, `/assessments/new`, `/assessments/:id`, `/validation`,
+`/graph`, `/scenario-lab`, `/evidence`, `/reports`, `/reports/:id`, `/methods`) were checked with no
+uncaught console errors. Node selection, scenario runs, comparisons, bundle loads, theme switching and print
+stylesheet application were exercised directly. Screenshots were not relied on as proof because the
+test browser window was not visible; DOM content, computed styles and network responses were
+checked instead.
 
 ## 5. Not evaluated
 
 | Area | Status |
 | --- | --- |
 | External scientific validity | Not assessed — would require domain-expert adjudication of pathways |
-| Inter-rater reliability | Single reviewer; no kappa measured |
+| Inter-rater reliability | Workflow and kappa math implemented and unit-tested; no external reviewer has completed the blinded sheet, so no empirical kappa is reported |
+| Dependence calibration | Copula pairs are demo elicitations; no local covariance data fitted |
+| Climate baseline offsets | Demo screening values, not downscaled projections |
+| Geographic transfer weights | Fixed conventions, not empirically estimated |
+| Authentication | Token, expiry, revocation and role paths unit/integration tested; no external penetration test or multi-user load test |
 | Provider answer grounding | Structurally tested: bracket-citation check with one corrective re-ask, then extractive fallback. Claim-level correctness still needs source review |
 | Relationship-level LLM extraction | Implemented and unit-tested with excerpt verification and rule fallback; scientific quality of extracted edges is not assessed |
 | Site calibration | Demo ranges are estimates, not measurements |
 | Retrieval quality vs. ANN baseline | No benchmark of recall@k on a labelled query set |
-| Scale | 31 documents; no load test at thousands of chunks |
-| Docker image | Files present; image build not executed in this environment |
+| Scale | 38 documents; no load test at thousands of chunks |
+| Docker image | Multi-stage build with pinned base images and non-root runtime; image build not executed in this environment |
 
 ## 6. Provider verification (12 December 2026)
 
@@ -161,7 +193,7 @@ Live application checks with Gemini active:
 - `POST /api/documents/ingest` with `use_llm=true` returned extraction provenance
   `llm-provider` / `gemini-3.5-flash` and four excerpt-verified candidate relationships; the same
   file with `use_llm=false` used `deterministic-local` and produced two relationships. Cleanup
-  returned the library to its pre-check counts (31 documents, 79 relationships).
+  returned the library to its pre-check counts.
 - `POST /api/rag/query` returned `provider-grounded` with sentence-level chunk ids on retry.
 - When retrieved passages did not answer the question, the model answered "insufficient
   evidence" and still cited the passage — the intended behaviour.

@@ -2,7 +2,12 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+# Local environment files never belong in the repository.
 .env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
 paradox.db
 backend/data/
 backend/data/*.db
@@ -14,4 +19,5 @@ coverage/
 backend/tests/*.db
 frontend/tsconfig.tsbuildinfo
 *.log
+*.zip
 .DS_Store

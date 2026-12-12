@@ -11,9 +11,9 @@
     }
   },
   "graph": {
-    "documents": 31,
-    "relationships": 79,
-    "inferred_edges": 15,
+    "documents": 38,
+    "relationships": 188,
+    "inferred_edges": 53,
     "inferred_labelled_rate": 1.0
   },
   "pathway_cases": [

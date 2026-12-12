@@ -11,6 +11,13 @@ services:
       # PARADOX_LLM_BASE_URL: http://host.docker.internal:11434/v1
       # PARADOX_LLM_API_KEY: local
       # PARADOX_LLM_MODEL: llama3.1
+      # Production fails closed without authentication. Provide both values in
+      # the root .env file or the shell environment before `docker compose up`.
+      PARADOX_AUTH_ENABLED: ${PARADOX_AUTH_ENABLED:-true}
+      PARADOX_AUTH_USERS: ${PARADOX_AUTH_USERS:?Set PARADOX_AUTH_USERS to a JSON user list}
+      PARADOX_SESSION_SECRET: ${PARADOX_SESSION_SECRET:?Set a 32+ character PARADOX_SESSION_SECRET}
+      PARADOX_SESSION_TTL_HOURS: ${PARADOX_SESSION_TTL_HOURS:-12}
+      PARADOX_COOKIE_SECURE: ${PARADOX_COOKIE_SECURE:-true}
     volumes:
       - paradox_data:/data
     restart: unless-stopped
@@ -20,7 +27,7 @@ services:
           "CMD",
           "python",
           "-c",
-          "import httpx; httpx.get('http://127.0.0.1:8000/api/health', timeout=4).raise_for_status()",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)",
         ]
       interval: 30s
       timeout: 5s

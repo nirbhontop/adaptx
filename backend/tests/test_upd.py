@@ -7,7 +7,11 @@ from app.models import Pathway
 def test_demo_analyses_have_pathways(client):
     response = client.get("/api/analyses")
     assert response.status_code == 200
-    analyses = response.json()["items"]
+    analyses = [
+        analysis
+        for analysis in response.json()["items"]
+        if analysis["id"].startswith("ana_demo_")
+    ]
     assert len(analyses) >= 3
     for analysis in analyses:
         pathways = client.get(f"/api/analyses/{analysis['id']}/pathways").json()

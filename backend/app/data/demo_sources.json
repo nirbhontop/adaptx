@@ -651,5 +651,102 @@
     "license": null,
     "is_demo": true,
     "metadata_provenance": "Metadata and abstract retrieved from OpenAlex / Crossref publisher metadata. Relationships are manually curated for the PARADOX demonstration and are not claimed to be exhaustive or expert-validated."
+  },
+  {
+    "key": "kathmanduflood2017",
+    "title": "Impact of Urbanization and Climate Change on Urban Flooding: A case of the Kathmandu Valley",
+    "authors": [
+      "Inu Pradhan-Salike",
+      "Jiba Raj Pokharel"
+    ],
+    "year": 2017,
+    "venue": "Journal of Natural Resources and Development",
+    "doi": "10.5027/jnrd.v7i0.07",
+    "url": "https://doi.org/10.5027/jnrd.v7i0.07",
+    "abstract": "Climate change and urbanization are two phenomena that are now playing an important role in the development of infrastructure. Urban drainage systems are increasingly overburdened during extreme precipitation events, and are stretched to their limits by increasing populations. The present research seeks to contribute to the ongoing dilemma of quantification of the impact of both phenomena on urban pluvial flooding. The research has adopted both a quantitative approach and a qualitative approach, in which different software, such as RClimdex, a statistical downscaling model (SDSM) and PCSWMM are used. The Intensity Duration Frequency (IDF) curve for the current and future climate is developed based on the Gumbel distribution. The research explores the relationship between the increasing urban runoff and flooding due to increased imperviousness and extreme rainfall events due to climate change in the study area. The findings of the research show that future climate change conditions with present urbanization will increase pluvial flooding. There will be a 40 percentage increase in the flooding amount considering the current and future climate for a 25 year return period. Furthermore, the urban drainage management infrastructure designed based on current climate conditions will not be able to cope under future climate conditions.",
+    "source_type": "journal_article",
+    "access_url": "https://doi.org/10.5027/jnrd.v7i0.07",
+    "license": "diamond",
+    "is_demo": true,
+    "metadata_provenance": "Metadata and abstract retrieved from OpenAlex / Crossref publisher metadata. Relationships are manually curated for the ADAPT-X demonstration and are not claimed to be exhaustive or expert-validated."
+  },
+  {
+    "key": "greenroof2021",
+    "title": "Green roofs for stormwater runoff retention: A global quantitative synthesis of the performance",
+    "authors": [
+      "Xinzhu Zheng",
+      "Yicheng Zou",
+      "Amanda W. Lounsbury",
+      "Can Wang",
+      "Ranran Wang"
+    ],
+    "year": 2021,
+    "venue": "Resources Conservation and Recycling",
+    "doi": "10.1016/j.resconrec.2021.105577",
+    "url": "https://doi.org/10.1016/j.resconrec.2021.105577",
+    "abstract": "The global popularity of green roofs (GRs) rises as urban runoff becomes a primary environmental concern in both developed and developing countries. Although a growing number of studies have measured the runoff retention (RR) performance of GRs and investigated the underpinning factors, a systematic and quantitative understanding is lacking. This study applies a statistical approach on a dataset of 2375 original experimental samples associated with the RR performance of GRs observed across 21 countries, consolidated from 75 internationally peer-reviewed studies published in 2005–2020. The results show that the sampled RR rates (i.e., the proportion of rainfall retained on a per-event basis) range widely (0–100%), with an average of 62%. Rainfall intensity, substrate depth, GR surface coverage, climate type, vegetation type, and season type partially explain the variances in retention performance. Moreover, the effects of some factors (e.g., rainfall intensity) are not isolated but contingent on other factors (e.g., vegetative cover). This global synthesis shows few samples emanate from Africa, Central America, and Central Asia, highlighting the need of more GR research and applications in these regions. The average GR RR rate appears lower than some specified in green building standards, which implies the need to further improve the RR performance of GRs or combine GRs with other RR measures. Contingent effects of GR RR incluencing factors demonstrate the need to leverage design parameters and to account for local weather and climate characteristics in the optimization of GR performance.",
+    "source_type": "journal_article",
+    "access_url": "https://www.sciencedirect.com/science/article/pii/S0921344921001841/pdf",
+    "license": "hybrid",
+    "is_demo": true,
+    "metadata_provenance": "Metadata and abstract retrieved from OpenAlex / Crossref publisher metadata. Relationships are manually curated for the ADAPT-X demonstration and are not claimed to be exhaustive or expert-validated."
+  },
+  {
+    "key": "roadcut2019",
+    "title": "Stability assessment of landslide-prone road cut rock slopes in Himalayan terrain: A finite element method based approach",
+    "authors": [
+      "Sarada Prasad Pradhan",
+      "Tariq Siddique"
+    ],
+    "year": 2019,
+    "venue": "Journal of Rock Mechanics and Geotechnical Engineering",
+    "doi": "10.1016/j.jrmge.2018.12.018",
+    "url": "https://doi.org/10.1016/j.jrmge.2018.12.018",
+    "abstract": "Large-scale slope destabilization could be aggravated due to swift urbanization and ever-rising demands of geoengineering projects such as dams, tunnels, bridges and widening roads. National Highway-58 connects Delhi to Badrinath in India, which passes through complex geomorphological and geological terrain and often encounters cut slopes susceptible to slope failures. In the present investigation, a detailed geotechnical appraisal is conducted along the road cut slopes from Rishikesh to Devprayag in the Himalayas. Twenty vulnerable road cut slopes were demarcated for detailed slope stability analysis using Phase2D finite element modeling simulator. Nonlinear generalized Hoek-Brown (GHB) criterion was adopted for stability analyses. Out of 20 slopes, five slopes (S6, S7, S18, S19 and S20) are unstable with factor of safety (FoS) less than or equal to 1, and thus needs immediate attention. The FoS values of four slopes (S2, S9, S13 and S17) lie between 1 and 1.3, i.e. marginally stable, and slopes S1, S3, S4, S5, S8, S10, S11, S12, S14, S15 and S16 are stable. Mohr-Coulomb (MC) criterion was also adopted to compare the slope stability analysis with GHB criterion. The FoS calculated from GHB criterion is close to that using MC criterion for lower values of FoS whereas for higher values, the difference is marked. For the jointed rock in the Himalayan region, the nonlinear GHB criterion gives better results as compared to MC criterion and matches with the prevailing field conditions. Accordingly, some suggestions are proposed to strengthen the stability of cut slopes.",
+    "source_type": "journal_article",
+    "access_url": "https://doi.org/10.1016/j.jrmge.2018.12.018",
+    "license": "diamond",
+    "is_demo": true,
+    "metadata_provenance": "Metadata and abstract retrieved from OpenAlex / Crossref publisher metadata. Relationships are manually curated for the ADAPT-X demonstration and are not claimed to be exhaustive or expert-validated."
+  },
+  {
+    "key": "nepalroadsed2006",
+    "title": "Road construction impacts on stream suspended sediment loads in a nested catchment system in Nepal",
+    "authors": [
+      "Juerg Merz",
+      "Pradeep Man Dangol",
+      "Madhav Prasad Dhakal",
+      "Bhawani S. Dongol",
+      "Gopal Nakarmi",
+      "Rolf Weingartner"
+    ],
+    "year": 2006,
+    "venue": "Land Degradation and Development",
+    "doi": "10.1002/ldr.717",
+    "url": "https://doi.org/10.1002/ldr.717",
+    "abstract": "In terms of erosion and elevated suspended sediment concentrations, road construction has a major impact on the environment, which is described in this paper. In the Andheri Khola catchment, Nepal, the sediment regime of a stream at different locations within the catchment suddenly changed between 1999 and 2000. The only explanation for this change was the construction of the Bardibas‐Dhulikhel highway, which was initiated in this area in January 2000 and completed in March 2000. The changes in suspended sediment concentration could be shown both visually as well as statistically at three different locations in the catchment with a catchment without any impact of the road as a control. Other possible reasons for the change could be excluded by using the available data from the catchment. The impact of the road was estimated to range from 300 to 500 per cent in terms of change in sediment yield per annum. Copyright © 2006 John Wiley & Sons, Ltd.",
+    "source_type": "journal_article",
+    "access_url": null,
+    "license": "closed",
+    "is_demo": true,
+    "metadata_provenance": "Metadata and abstract retrieved from OpenAlex / Crossref publisher metadata. Relationships are manually curated for the ADAPT-X demonstration and are not claimed to be exhaustive or expert-validated."
+  },
+  {
+    "key": "roadlandslide2011",
+    "title": "Landslide causes: Human impacts on a Himalayan landslide swarm",
+    "authors": [
+      "Martin Haigh",
+      "Jiwan Singh Rawat"
+    ],
+    "year": 2011,
+    "venue": "BELGEO",
+    "doi": "10.4000/belgeo.6311",
+    "url": "https://doi.org/10.4000/belgeo.6311",
+    "abstract": "Geographers are commonly called upon to diagnose the causes of natural disasters and provide guidance for policy makers. This case study concerns one of the landslide and flood disasters that afflicted the Himalaya in the later Monsoon of 2010, the Almora District (Uttarakhand), landslide swarm, which affected thousands of kilometres of roadway and caused damages >$ 125,000,000. Causes were sought on a 7.4km reach of roadway that had been part of a previous study. Individual landslides were surveyed along with a suite of potential environmental indicators. These results show that the numbers of landslides on the roadbed were not unusual, so research switched to exploring factors that may have enhanced their volumes. Local opinion considers that the major causes were human impacts, especially recent urban development, or geological weaknesses. However, results show that human impacts such as building construction, deforestation, and the collapse of agricultural terraces were associated with smaller landslides, while geological factors showed no significant correlations with landslide volume. Road engineering factors such as the location of another road upslope and the collapse of roadcut retaining wall also proved unimportant. However, the height of the roadcut, channel incision undermining the roadcut and, especially, the steepness of the hillside upslope proved significant. Despite the absence of any direct link between human activity and landslide volumes in Almora, a comparison of the 2010 results from this survey and that of another reach of hill road, which was also part of the 1985 survey, showed important differences in landslide numbers. In 1985, the Kilbury Road, which cuts through reserved forest, carried 153 landslides to the Almora Lower Mall’s 88. In 2010, there were only 9 landslides on the Kilbury Road but 108 on the suburban Almora Lower Mall. The conclusion is that human impacts in Almora have combined to prevent the landslides healing as they have in the undisturbed forest along the Kilbury Road. However, past surveys confirm that landslide numbers on the Almora Lower Mall have remained steady since 1985. Since, the impacts of this rainfall event were manifest only as increased landslide outfall, not increased numbers, the chief influences of outfall volume remain hillslope angle, height of the initial roadcut, undermining by channel incision and the fact that these hillsides exist close to criticality, their limits of stability.",
+    "source_type": "journal_article",
+    "access_url": "https://journals.openedition.org/belgeo/pdf/6311",
+    "license": "diamond",
+    "is_demo": true,
+    "metadata_provenance": "Metadata and abstract retrieved from OpenAlex / Crossref publisher metadata. Relationships are manually curated for the ADAPT-X demonstration and are not claimed to be exhaustive or expert-validated."
   }
 ]

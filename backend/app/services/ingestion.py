@@ -263,12 +263,14 @@ def ingest_upload(
     extraction_mode = "deterministic-local"
     extraction_model: str | None = None
     llm_failures = 0
+    llm_skipped = 0
     extracted: list[Relationship] = []
     if use_llm and settings.llm_configured and chunks:
         stats: dict[str, int] = {}
         extracted = extract_relationships_with_llm(db, document, stats=stats)
         attempts = stats.get("attempts", 0)
         llm_failures = stats.get("failures", 0)
+        llm_skipped = stats.get("skipped", 0)
         if attempts > 0 and llm_failures < attempts:
             extraction_mode = "llm-provider"
             extraction_model = settings.llm_model
@@ -283,6 +285,7 @@ def ingest_upload(
             "mode": extraction_mode,
             "model": extraction_model,
             "llm_failures": llm_failures,
+            "llm_skipped_chunks": llm_skipped,
             "relationship_count": len(extracted),
         },
     }

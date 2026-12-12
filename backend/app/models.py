@@ -123,9 +123,15 @@ class Analysis(Base):
     environmental_variables: Mapped[list[str]] = mapped_column(JSON, default=list)
     affected_populations: Mapped[list[str]] = mapped_column(JSON, default=list)
     time_horizon_years: Mapped[int] = mapped_column(Integer, default=20)
+    estimated_budget_npr: Mapped[float | None] = mapped_column(Float)
+    implementation_duration_years: Mapped[int | None] = mapped_column(Integer)
+    target_population: Mapped[int | None] = mapped_column(Integer)
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
     assumptions: Mapped[list[str]] = mapped_column(JSON, default=list)
     extraction_mode: Mapped[str] = mapped_column(String(48), default="deterministic-local")
     extraction_payload: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    research_run_id: Mapped[str | None] = mapped_column(String(48), nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(32), default="draft", index=True)
     summary: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -206,3 +212,61 @@ class Activity(Base):
     detail: Mapped[str] = mapped_column(Text, default="")
     entity_id: Mapped[str | None] = mapped_column(String(128))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ValidationReview(Base):
+    __tablename__ = "validation_reviews"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    analysis_id: Mapped[str] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), index=True
+    )
+    pathway_id: Mapped[str] = mapped_column(
+        ForeignKey("pathways.id", ondelete="CASCADE"), index=True
+    )
+    reviewer: Mapped[str] = mapped_column(String(160), nullable=False)
+    affiliation: Mapped[str] = mapped_column(String(256), default="")
+    decision: Mapped[str] = mapped_column(String(24), default="uncertain")
+    confidence: Mapped[int] = mapped_column(Integer, default=3)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ResearchRun(Base):
+    """One live evidence retrieval and analysis pass for a proposed assessment."""
+
+    __tablename__ = "research_runs"
+
+    id: Mapped[str] = mapped_column(String(48), primary_key=True)
+    analysis_id: Mapped[str | None] = mapped_column(String(48), nullable=True, index=True)
+    status: Mapped[str] = mapped_column(String(32), default="queued", index=True)
+    stage: Mapped[str] = mapped_column(String(64), default="queued")
+    stages: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    request: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    draft: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    evidence: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    relationships: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    sources: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    climate: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    simulation_inputs: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    missing: Mapped[list[str]] = mapped_column(JSON, default=list)
+    notes: Mapped[list[str]] = mapped_column(JSON, default=list)
+    failures: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    cache_hits: Mapped[int] = mapped_column(Integer, default=0)
+    llm_mode: Mapped[str] = mapped_column(String(48), default="deterministic-local")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ResearchCache(Base):
+    """TTL cache for external retrieval responses and derived research payloads."""
+
+    __tablename__ = "research_cache"
+
+    key: Mapped[str] = mapped_column(String(256), primary_key=True)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

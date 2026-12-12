@@ -61,6 +61,7 @@ def _relationship_out(relationship: Relationship) -> RelationshipOut:
         contradicting_evidence=relationship.contradicting_evidence or [],
         is_inferred=relationship.is_inferred,
         is_demo=relationship.is_demo,
+        relationship_metadata=relationship.relationship_metadata or {},
     )
 
 
@@ -72,6 +73,7 @@ def get_graph(
     include_inferred: bool = Query(default=True),
     min_confidence: float = Query(default=0.0, ge=0.0, le=1.0),
     search: str | None = Query(default=None, max_length=128),
+    analysis_id: str | None = Query(default=None, max_length=48),
 ) -> GraphResponse:
     node_query = db.query(Node)
     if node_type:
@@ -113,6 +115,10 @@ def get_graph(
         edge
         for edge in relationships
         if edge.source_node_id in node_ids and edge.target_node_id in node_ids
+        and (
+            not (edge.relationship_metadata or {}).get("analysis_scope")
+            or (edge.relationship_metadata or {}).get("analysis_scope") == analysis_id
+        )
     ]
 
     counts = dict(
@@ -154,6 +160,11 @@ def get_graph(
                 conditions=edge.conditions or [],
                 is_inferred=edge.is_inferred,
                 counterevidence_count=len(edge.contradicting_evidence or []),
+                relationship_metadata=edge.relationship_metadata or {},
+                validation_status=str(
+                    (edge.relationship_metadata or {}).get("validation_status")
+                    or ("evidence_supported" if edge.evidence_class else "curated")
+                ),
             )
             for edge in relationships
         ],

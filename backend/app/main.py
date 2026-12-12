@@ -1,22 +1,41 @@
-"""PARADOX FastAPI application entrypoint."""
+"""ADAPT-X FastAPI application entrypoint."""
 from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from .api import analyses, dashboard, documents, graph, rag, simulations
-from .config import settings
+from .api import (
+    analyses,
+    auth,
+    dashboard,
+    documents,
+    graph,
+    rag,
+    reports,
+    research,
+    simulations,
+    validation,
+)
+from .config import Settings, settings
 from .database import SessionLocal, get_db, init_db
 from .models import Analysis, Document, Pathway, Relationship
 from .schemas import HealthResponse, SystemStatus
+from .services.auth import (
+    COOKIE_NAME,
+    PUBLIC_API_PATHS,
+    decode_token,
+    parse_users,
+    required_role,
+    role_allows,
+)
 from .services.seed import seed_demo_data
 
 logging.basicConfig(
@@ -43,16 +62,48 @@ def _seed_if_enabled() -> None:
         db.close()
 
 
+def _production_config_errors(config: Settings) -> list[str]:
+    """Fail closed when a production process would be exposed without access control."""
+    if config.environment.strip().lower() != "production":
+        return []
+    errors: list[str] = []
+    if not config.auth_enabled:
+        errors.append(
+            "PARADOX_AUTH_ENABLED must be true in production; the API exposes write "
+            "operations and document uploads."
+        )
+    if len(config.session_secret.strip()) < 32:
+        errors.append(
+            "PARADOX_SESSION_SECRET must contain at least 32 characters in production."
+        )
+    if not config.cookie_secure:
+        errors.append(
+            "PARADOX_COOKIE_SECURE must be true in production (serve the app over HTTPS)."
+        )
+    return errors
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    production_errors = _production_config_errors(settings)
+    if production_errors:
+        raise RuntimeError(
+            "Unsafe production configuration:\n- " + "\n- ".join(production_errors)
+        )
     init_db()
     _seed_if_enabled()
+    if settings.auth_enabled and not parse_users():
+        logger.error(
+            "Authentication is enabled but PARADOX_AUTH_USERS has no valid users. "
+            "All protected requests will be rejected."
+        )
     logger.info(
-        "PARADOX v%s starting | extraction=%s | embeddings=%s | db=%s",
+        "ADAPT-X v%s starting | extraction=%s | embeddings=%s | db=%s | auth=%s",
         settings.version,
         settings.llm_mode,
         settings.embedding_mode,
         "sqlite" if settings.is_sqlite else "postgresql",
+        "enabled" if settings.auth_enabled else "disabled",
     )
     yield
 
@@ -61,9 +112,9 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.version,
     description=(
-        "Climate intervention research platform: evidence graph, unknown pathway discovery, "
-        "Monte Carlo scenario lab and Pareto alternative comparison. "
-        "Outputs are hypotheses, not verified discoveries."
+        "AI-powered climate adaptation stress tester: intervention intake, evidence graph, "
+        "causal pathway discovery, risk screening, Monte Carlo scenario lab, alternative "
+        "comparison and decision-support reports. Outputs are hypotheses, not verified discoveries."
     ),
     lifespan=lifespan,
 )
@@ -76,12 +127,49 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def auth_guard(request: Request, call_next):
+    """Environment-gated session check with method-based role enforcement."""
+    path = request.url.path
+    if (
+        not settings.auth_enabled
+        or not path.startswith("/api/")
+        or request.method == "OPTIONS"
+        or path in PUBLIC_API_PATHS
+    ):
+        return await call_next(request)
+    user = decode_token(request.cookies.get(COOKIE_NAME))
+    if user is None:
+        return JSONResponse(
+            status_code=401,
+            content={"detail": "Authentication required. Sign in to continue."},
+        )
+    required = required_role(request.method)
+    if not role_allows(user.role, required):
+        return JSONResponse(
+            status_code=403,
+            content={
+                "detail": (
+                    f"This action requires the {required} role; "
+                    f"your session has the {user.role} role."
+                )
+            },
+        )
+    request.state.user = user
+    return await call_next(request)
+
+
+app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(graph.router)
 app.include_router(analyses.router)
 app.include_router(rag.router)
 app.include_router(simulations.router)
 app.include_router(dashboard.router)
+app.include_router(reports.router)
+app.include_router(validation.router)
+app.include_router(research.router)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["system"])
@@ -124,8 +212,9 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatus:
             or 0
         ),
         disclaimer=(
-            "PARADOX produces evidence-linked hypotheses for expert review. "
-            "It does not establish proven causal discoveries."
+            "ADAPT-X produces evidence-linked hypotheses for expert review. "
+            "It does not establish proven causal discoveries, and demo simulation "
+            "ranges are not local measurements."
         ),
     )
 
@@ -166,5 +255,5 @@ else:
             "version": settings.version,
             "api": "/api/health",
             "docs": "/docs",
-            "frontend": "not built — run `npm run build` in frontend/",
+            "frontend": "not built - run `npm run build` in frontend/",
         }

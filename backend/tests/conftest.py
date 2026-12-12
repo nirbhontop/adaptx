@@ -35,7 +35,7 @@ def demo_analysis_id() -> str:
 
 
 @pytest.fixture(scope="session")
-def db_session():
+def db_session(client):
     from app.database import SessionLocal
 
     session = SessionLocal()

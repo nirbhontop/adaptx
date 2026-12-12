@@ -1245,5 +1245,543 @@
     ],
     "geo_scope": "global",
     "is_adverse": false
+  },
+  {
+    "id": "int_urban_drainage",
+    "label": "Urban drainage development",
+    "node_type": "intervention",
+    "description": "Stormwater drainage programme combining engineered channels, pipes and green infrastructure in an urban catchment.",
+    "aliases": [
+      "stormwater drainage",
+      "urban flooding adaptation",
+      "drainage master plan"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "int_grey_drainage",
+    "label": "Concrete drainage upgrade",
+    "node_type": "intervention",
+    "description": "Engineered channels and pipes designed to convey stormwater out of the urban area quickly.",
+    "aliases": [
+      "grey infrastructure",
+      "concrete channel",
+      "pipe drainage"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "int_green_infrastructure",
+    "label": "Distributed green infrastructure",
+    "node_type": "intervention",
+    "description": "Street trees, rain gardens, permeable surfaces and retention cells distributed across the urban fabric.",
+    "aliases": [
+      "green stormwater infrastructure",
+      "rain gardens",
+      "permeable pavement"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "int_blue_green_corridor",
+    "label": "Blue-green corridor",
+    "node_type": "intervention",
+    "description": "Connected river, canal, wetland and park corridor that stores, conveys and treats urban water while providing cooling.",
+    "aliases": [
+      "blue-green network",
+      "urban river corridor"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "mech_stormwater_conveyance",
+    "label": "Stormwater conveyance",
+    "node_type": "mechanism",
+    "description": "Movement of rainfall-generated runoff through pipes, channels or constructed corridors.",
+    "aliases": [
+      "runoff conveyance",
+      "drainage conveyance"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "mech_infiltration",
+    "label": "Infiltration and retention",
+    "node_type": "mechanism",
+    "description": "Storage and infiltration of rainfall in soils, planted cells and permeable surfaces instead of direct conveyance.",
+    "aliases": [
+      "retention",
+      "permeable surfaces"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "mech_downstream_peak",
+    "label": "Downstream peak loading",
+    "node_type": "mechanism",
+    "description": "Concentration and timing of urban runoff arriving at downstream channels and communities.",
+    "aliases": [
+      "peak discharge",
+      "downstream loading"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_stormwater_runoff",
+    "label": "Stormwater runoff volume",
+    "node_type": "variable",
+    "description": "Volume and rate of rainfall that becomes surface runoff rather than infiltrating or being stored.",
+    "aliases": [
+      "surface runoff",
+      "stormwater"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_peak_discharge",
+    "label": "Peak discharge",
+    "node_type": "variable",
+    "description": "Maximum flow rate delivered to receiving channels during a storm event.",
+    "aliases": [
+      "peak flow"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_drainage_capacity",
+    "label": "Effective drainage capacity",
+    "node_type": "variable",
+    "description": "Share of stormwater the drainage network can convey without surcharge or ponding.",
+    "aliases": [
+      "drainage performance"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_green_space",
+    "label": "Urban green space",
+    "node_type": "variable",
+    "description": "Area and connectivity of vegetated public and private land in the urban catchment.",
+    "aliases": [
+      "urban greenery",
+      "canopy cover"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_urban_water_quality",
+    "label": "Urban water quality",
+    "node_type": "variable",
+    "description": "Pollutant and sediment load in urban runoff and receiving water bodies.",
+    "aliases": [
+      "stormwater quality",
+      "receiving water quality"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_downstream_flood_peak",
+    "label": "Downstream flood peak",
+    "node_type": "variable",
+    "description": "Flood peak experienced downstream of the urban drainage outfall.",
+    "aliases": [
+      "downstream flooding"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "out_urban_flooding",
+    "label": "Urban flooding",
+    "node_type": "outcome",
+    "description": "Surface water ponding, street flooding and property inundation inside the urban area.",
+    "aliases": [
+      "waterlogging",
+      "urban inundation"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": true,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "int_himalayan_roads",
+    "label": "Himalayan road development",
+    "node_type": "intervention",
+    "description": "New or upgraded road corridor across steep Himalayan terrain, including cut slopes, spoil disposal and drainage.",
+    "aliases": [
+      "hill road",
+      "mountain road",
+      "road corridor"
+    ],
+    "geo_scope": "Himalaya",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "int_bioengineered_road",
+    "label": "Bioengineered road alignment",
+    "node_type": "intervention",
+    "description": "Road constructed with vegetative slope protection, controlled drainage and managed spoil disposal.",
+    "aliases": [
+      "bioengineering",
+      "vegetated slope protection"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "int_tunnel_road",
+    "label": "Tunnel-heavy alignment",
+    "node_type": "intervention",
+    "description": "Road alignment using long tunnels and bridges to avoid unstable surface slopes.",
+    "aliases": [
+      "tunnel alignment",
+      "bridged alignment"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "int_gravel_road",
+    "label": "Gravel road upgrade",
+    "node_type": "intervention",
+    "description": "Low-cost improvement of an existing rural track with drainage works and gravel surfacing.",
+    "aliases": [
+      "earthen road upgrade",
+      "rural track"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "mech_slope_cutting",
+    "label": "Slope cutting",
+    "node_type": "mechanism",
+    "description": "Excavation of hillslopes to create road benches and alignments, altering slope geometry and drainage.",
+    "aliases": [
+      "cut slope",
+      "road cutting"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "mech_spoil_disposal",
+    "label": "Spoil disposal",
+    "node_type": "mechanism",
+    "description": "Placement of excavated material on slopes, in gullies or along watercourses during construction.",
+    "aliases": [
+      "side casting",
+      "construction spoil"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "mech_road_drainage",
+    "label": "Road drainage concentration",
+    "node_type": "mechanism",
+    "description": "Concentration of rainfall runoff by road surfaces, culverts and side drains into downslope channels.",
+    "aliases": [
+      "road runoff",
+      "cross drainage"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_slope_stability",
+    "label": "Slope stability",
+    "node_type": "variable",
+    "description": "Mechanical stability of road-cut and natural slopes under monsoon rainfall.",
+    "aliases": [
+      "slope integrity"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_landslide_risk",
+    "label": "Landslide risk",
+    "node_type": "variable",
+    "description": "Likelihood and consequence of slope failure affecting the road, settlements and downstream areas.",
+    "aliases": [
+      "slope failure risk"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": true,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_sediment_yield",
+    "label": "Sediment yield",
+    "node_type": "variable",
+    "description": "Sediment delivered from road disturbance and slope erosion to downstream rivers.",
+    "aliases": [
+      "erosion yield"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_habitat_fragmentation",
+    "label": "Habitat fragmentation",
+    "node_type": "variable",
+    "description": "Breakup of contiguous habitat by road clearance, cut slopes and traffic barriers.",
+    "aliases": [
+      "landscape fragmentation"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": true,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_market_access",
+    "label": "Market access",
+    "node_type": "variable",
+    "description": "Household and farm access to markets, services and employment via the road network.",
+    "aliases": [
+      "accessibility"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_road_connectivity",
+    "label": "Road connectivity",
+    "node_type": "variable",
+    "description": "Network-level connectivity and all-weather reliability of the road corridor.",
+    "aliases": [
+      "transport connectivity"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "var_monsoon_erosion",
+    "label": "Monsoon erosion",
+    "node_type": "variable",
+    "description": "Rainfall-driven erosion of exposed cuts, spoil and road surfaces during the monsoon.",
+    "aliases": [
+      "rainfall erosion"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "out_road_disruption",
+    "label": "Road disruption",
+    "node_type": "outcome",
+    "description": "Closure, damage or loss of road service from landslides, washouts and debris flows.",
+    "aliases": [
+      "road closure"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": true,
+    "node_metadata": {
+      "demo_bridge": true
+    }
+  },
+  {
+    "id": "int_land_restoration",
+    "label": "Land restoration",
+    "node_type": "intervention",
+    "description": "Restoration and rehabilitation of degraded, contaminated or industrially polluted land, including soil cleanup, native vegetation re-establishment and groundwater monitoring.",
+    "aliases": [
+      "land restoration",
+      "degraded land rehabilitation",
+      "polluted land restoration",
+      "contaminated land restoration",
+      "brownfield restoration",
+      "land remediation"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "supported_categories": [
+        "land_restoration",
+        "soil_remediation",
+        "industrial_pollution_remediation",
+        "ecological_restoration"
+      ],
+      "pathway_evidence_status": "no curated intervention-to-mechanism edges yet; pathway discovery reports an empty graph rather than substituting another project."
+    }
+  },
+  {
+    "id": "int_soil_remediation",
+    "label": "Soil remediation",
+    "node_type": "intervention",
+    "description": "Removal, treatment or containment of contaminated soil and chemical residues, with revegetation and groundwater protection.",
+    "aliases": [
+      "soil remediation",
+      "soil cleanup",
+      "soil contamination treatment",
+      "contaminated soil removal"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "supported_categories": [
+        "soil_remediation",
+        "land_restoration",
+        "industrial_pollution_remediation"
+      ],
+      "pathway_evidence_status": "no curated intervention-to-mechanism edges yet; pathway discovery reports an empty graph rather than substituting another project."
+    }
+  },
+  {
+    "id": "int_industrial_pollution_remediation",
+    "label": "Industrial pollution remediation",
+    "node_type": "intervention",
+    "description": "Remediation of legacy industrial contamination in soil, groundwater and surface water, including chemical residues and toxic waste.",
+    "aliases": [
+      "industrial pollution remediation",
+      "industrial contamination cleanup",
+      "chemical contamination remediation",
+      "toxic site remediation"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "supported_categories": [
+        "industrial_pollution_remediation",
+        "land_restoration",
+        "soil_remediation"
+      ],
+      "pathway_evidence_status": "no curated intervention-to-mechanism edges yet; pathway discovery reports an empty graph rather than substituting another project."
+    }
+  },
+  {
+    "id": "int_ecological_restoration",
+    "label": "Ecological restoration",
+    "node_type": "intervention",
+    "description": "Restoration of native ecosystems, habitat and biodiversity through revegetation, rewilding and assisted recovery.",
+    "aliases": [
+      "ecological restoration",
+      "ecosystem restoration",
+      "habitat restoration",
+      "rewilding"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "supported_categories": [
+        "ecological_restoration",
+        "land_restoration"
+      ],
+      "pathway_evidence_status": "no curated intervention-to-mechanism edges yet; pathway discovery reports an empty graph rather than substituting another project."
+    }
+  },
+  {
+    "id": "int_wastewater_treatment",
+    "label": "Wastewater treatment",
+    "node_type": "intervention",
+    "description": "Collection and treatment of domestic or industrial wastewater to reduce pollutant loads and protect downstream water quality.",
+    "aliases": [
+      "wastewater treatment",
+      "sewage treatment",
+      "effluent treatment",
+      "constructed wetland treatment"
+    ],
+    "geo_scope": "Nepal",
+    "is_adverse": false,
+    "node_metadata": {
+      "supported_categories": [
+        "wastewater_treatment"
+      ],
+      "pathway_evidence_status": "no curated intervention-to-mechanism edges yet; pathway discovery reports an empty graph rather than substituting another project."
+    }
   }
 ]

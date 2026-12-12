@@ -1,233 +1,365 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import NepalMap, { type MapSite, type MapTone } from "../components/NepalMap";
+import { Icon, type IconName } from "../components/Icons";
+import { ScoreBar } from "../components/charts";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  InfoNote,
+  LoadingState,
+  PageHeader,
+  SectionHeading,
+  StatTile,
+} from "../components/ui";
+import { useApi, useDocumentTitle } from "../lib/hooks";
 import { api } from "../lib/api";
-import { classificationTone, formatDate, formatDateTime, signed, titleCase } from "../lib/format";
-import type { DashboardResponse } from "../lib/types";
-import { ClassificationBadge, Tag } from "../components/Badges";
-import { EmptyState, ErrorBanner, Loading, PageHeader, Panel } from "../components/Panels";
+import {
+  categoryLabel,
+  formatNumber,
+  relativeTime,
+  riskTone,
+  statusLabel,
+  statusTone,
+  titleCase,
+} from "../lib/format";
+import type { DashboardMetric } from "../lib/types";
 
-const toneRing: Record<string, string> = {
-  positive: "text-[var(--tone-green)]",
-  warning: "text-[var(--tone-amber)]",
-  critical: "text-[var(--tone-red)]",
-  neutral: "text-[var(--text-primary)]",
+const METRIC_ICONS: Record<string, IconName> = {
+  assessments: "folder",
+  pathways: "graph",
+  verification: "alert",
+  evidence: "book",
+  simulations: "flask",
 };
 
+const RISK_MAP_TONES: Record<string, MapTone> = {
+  low: "green",
+  moderate: "amber",
+  high: "red",
+  critical: "red",
+};
+
+function MetricTile({ metric }: { metric: DashboardMetric }) {
+  return (
+    <div className="card flex items-start gap-3 px-4 py-3.5">
+      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--surface-2)] text-[var(--text-2)]">
+        <Icon name={METRIC_ICONS[metric.key] ?? "info"} size={14} />
+      </span>
+      <div className="min-w-0">
+        <div className="eyebrow">{metric.label}</div>
+        <div className="num mt-1.5 text-[1.45rem] font-semibold leading-none tracking-[-0.02em]">
+          {formatNumber(metric.value)}
+        </div>
+        <div className="mt-1.5 text-[10.5px] leading-snug text-[var(--text-3)]" title={metric.hint}>
+          {metric.hint}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
-  const [data, setData] = useState<DashboardResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  useDocumentTitle("Dashboard");
+  const navigate = useNavigate();
+  const { data, loading, error, reload } = useApi(() => api.dashboard(), []);
 
-  useEffect(() => {
-    api
-      .dashboard()
-      .then(setData)
-      .catch((err: Error) => setError(err.message));
-  }, []);
+  if (loading) {
+    return (
+      <div>
+        <PageHeader title="Dashboard" description="Loading the adaptation workspace." />
+        <LoadingState label="Loading workspace summary" rows={5} />
+      </div>
+    );
+  }
 
-  if (error) return <ErrorBanner message={error} />;
-  if (!data) return <Loading label="Opening the evidence workspace" />;
+  if (error || !data) {
+    return (
+      <div>
+        <PageHeader title="Dashboard" />
+        <ErrorState message={error ?? "No dashboard data returned."} onRetry={reload} />
+      </div>
+    );
+  }
 
-  const topPathways = data.recent_discoveries.slice(0, 5);
+  const riskByAnalysis = new Map(data.assessment_risks.map((risk) => [risk.analysis_id, risk]));
+  const sites: MapSite[] = data.nepal_sites.map((site) => {
+    const risk = site.analysis_id ? riskByAnalysis.get(site.analysis_id) : undefined;
+    return {
+      id: site.id,
+      name: site.name,
+      lat: site.lat,
+      lon: site.lon,
+      theme: site.theme,
+      tone: risk ? (RISK_MAP_TONES[risk.level] ?? "primary") : "primary",
+      analysisId: site.analysis_id,
+    };
+  });
+
+  const pathwayMetric = data.metrics.find((metric) => metric.key === "pathways");
 
   return (
     <div>
       <PageHeader
-        eyebrow="Overview"
-        title="Unknown consequences, surfaced with receipts."
-        description="A climate-intervention research bench: retrieve evidence, traverse a labelled relationship graph, discover candidate pathways, then stress-test alternatives under uncertainty."
+        eyebrow="Nepal adaptation stress tester"
+        title="Dashboard"
+        description="Screen adaptation proposals for ecological, hydrological and social consequences before committing resources. Every number here is generated from this workspace's database."
         actions={
-          <Link to="/analyses/new" className="btn-primary">
-            Start an analysis
-          </Link>
+          <>
+            <Link to="/graph">
+              <Button variant="secondary" icon={<Icon name="graph" />}>
+                Explore graph
+              </Button>
+            </Link>
+            <Link to="/assessments/new">
+              <Button variant="primary" icon={<Icon name="plus" />}>
+                New assessment
+              </Button>
+            </Link>
+          </>
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
         {data.metrics.map((metric) => (
-          <div key={metric.key} className="panel p-4 animate-rise">
-            <div className="eyebrow mb-1.5">{metric.label}</div>
-            <div
-              className={`font-mono text-3xl font-semibold tracking-tight ${
-                toneRing[metric.tone] ?? "text-[var(--text-primary)]"
-              }`}
-            >
-              {metric.value}
-            </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">{metric.hint}</p>
-          </div>
+          <MetricTile key={metric.key} metric={metric} />
         ))}
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        <Panel
-          className="xl:col-span-2"
-          title="Candidate discoveries"
-          subtitle="Composite ranking index, not a probability"
-          actions={
-            <Link to="/analyses" className="text-xs text-moss-400 hover:text-moss-400/80">
-              All analyses →
-            </Link>
-          }
-        >
-          {topPathways.length === 0 ? (
+      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <section className="panel !p-4">
+          <SectionHeading
+            title="Assessment sites across Nepal"
+            hint={`${sites.length} mapped locations · click a site to open its screening`}
+            action={<Badge tone="neutral">Real coordinates</Badge>}
+          />
+          <NepalMap
+            sites={sites}
+            height={318}
+            alwaysLabels
+            onSelect={(site) => {
+              if (site.analysisId) navigate(`/assessments/${site.analysisId}?tab=risk`);
+            }}
+          />
+          <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            {data.nepal_sites.slice(0, 6).map((site) => {
+              const risk = site.analysis_id ? riskByAnalysis.get(site.analysis_id) : undefined;
+              return (
+                <button
+                  key={site.id}
+                  type="button"
+                  disabled={!site.analysis_id}
+                  onClick={() =>
+                    site.analysis_id
+                      ? navigate(`/assessments/${site.analysis_id}?tab=risk`)
+                      : undefined
+                  }
+                  className={`flex items-center justify-between gap-2 rounded-md border border-[var(--border)] px-2.5 py-1.5 text-left text-[11px] transition ${
+                    site.analysis_id
+                      ? "hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
+                      : "opacity-80"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <Icon name="pin" size={12} className="shrink-0 text-[var(--text-3)]" />
+                    <span className="truncate font-medium">{site.name}</span>
+                  </span>
+                  {risk ? (
+                    <Badge tone={riskTone(risk.level)}>{titleCase(risk.level)}</Badge>
+                  ) : (
+                    <span className="text-[10px] text-[var(--text-3)]">{site.theme}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="panel !p-4">
+          <SectionHeading
+            title="Risk screening"
+            hint="Latest assessments ranked by composite screening signal"
+            action={
+              pathwayMetric ? (
+                <span className="num text-[11px] text-[var(--text-3)]">
+                  {formatNumber(pathwayMetric.value)} pathways
+                </span>
+              ) : null
+            }
+          />
+          {data.assessment_risks.length === 0 ? (
             <EmptyState
-              title="No pathways yet"
-              detail="Create an analysis and run pathway discovery to populate candidate consequences."
+              title="No risk summaries yet"
+              description="Create an assessment and run pathway discovery to generate a risk screening."
+              action={
+                <Link to="/assessments/new">
+                  <Button variant="primary" size="sm">
+                    New assessment
+                  </Button>
+                </Link>
+              }
             />
           ) : (
-            <div className="divide-y divide-ink-800/70">
-              {topPathways.map((pathway, index) => (
+            <div className="space-y-1">
+              {data.assessment_risks.map((risk) => (
                 <Link
-                  key={pathway.id}
-                  to={`/analyses/${pathway.analysis_id}#pathway-${pathway.id}`}
-                  className="flex items-start gap-4 px-5 py-3.5 transition hover:bg-ink-850/60"
+                  key={risk.analysis_id}
+                  to={`/assessments/${risk.analysis_id}?tab=risk`}
+                  className="block rounded-md border border-transparent px-2 py-2 transition hover:border-[var(--border)] hover:bg-[var(--surface-2)]"
                 >
-                  <span className="mt-0.5 font-mono text-[10px] text-slate-600">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm text-slate-200">{pathway.name}</div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <ClassificationBadge value={pathway.classification} />
-                      <span className="text-[10px] text-slate-500">{pathway.analysis_title}</span>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-[12.5px] font-medium leading-snug">
+                        {risk.title}
+                      </div>
+                      <div className="mt-0.5 truncate text-[10.5px] text-[var(--text-3)]">
+                        {risk.location}
+                        {risk.top_outcome ? ` · ${risk.top_outcome}` : ""}
+                      </div>
                     </div>
+                    <Badge tone={riskTone(risk.level)}>{titleCase(risk.level)}</Badge>
                   </div>
-                  <div className="text-right">
-                    <div className="font-mono text-lg text-slate-100">{pathway.score.toFixed(1)}</div>
-                    <div className="font-mono text-[9px] uppercase tracking-wider text-slate-600">
-                      index
-                    </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-3">
+                    <ScoreBar score={risk.score} />
+                    <span className="num text-[10px] text-[var(--text-3)]">
+                      {risk.supported_count}/{risk.pathway_count} supported
+                    </span>
                   </div>
                 </Link>
               ))}
             </div>
           )}
-        </Panel>
-
-        <Panel title="Nepal research mode" subtitle="Reference sites, not calibrated study areas">
-          <div className="space-y-1 p-3">
-            {data.nepal_sites.map((site) => (
-              <div
-                key={site.id}
-                className="rounded-lg border border-transparent px-3 py-2.5 transition hover:border-ink-700 hover:bg-ink-850/50"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-slate-200">{site.name}</span>
-                  <span className="font-mono text-[9px] text-slate-600">
-                    {site.lat.toFixed(2)}, {site.lon.toFixed(2)}
-                  </span>
-                </div>
-                <div className="mt-0.5 text-[11px] text-moss-400/80">{site.theme}</div>
-                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">{site.note}</p>
-              </div>
-            ))}
+          <div className="mt-3 border-t border-[var(--border)] pt-2.5 text-[10.5px] leading-relaxed text-[var(--text-3)]">
+            Risk level combines the strongest adverse pathway with evidence coverage. It is a
+            screening index, not a probability of harm.
           </div>
-        </Panel>
+        </section>
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        <Panel
-          className="xl:col-span-2"
-          title="Recent analyses"
-          actions={
-            <Link to="/analyses/new" className="text-xs text-moss-400 hover:text-moss-400/80">
-              New analysis →
+      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <section className="panel !p-0">
+          <div className="flex items-baseline justify-between px-4 pt-4">
+            <SectionHeading title="Recent assessments" hint="Newest proposals in this workspace" />
+            <Link to="/assessments" className="link text-[11.5px]">
+              View all
             </Link>
-          }
-        >
+          </div>
           {data.recent_analyses.length === 0 ? (
-            <EmptyState title="No analyses" detail="The demo workspace seeds three Nepal-focused analyses." />
+            <div className="px-4 pb-4">
+              <EmptyState
+                title="No assessments yet"
+                description="Describe an adaptation intervention to begin."
+                action={
+                  <Link to="/assessments/new">
+                    <Button variant="primary" size="sm">
+                      Create the first assessment
+                    </Button>
+                  </Link>
+                }
+              />
+            </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            <div className="mt-2 overflow-x-auto">
+              <table className="table-base">
                 <thead>
-                  <tr className="border-b border-ink-800">
-                    <th className="table-head px-5 py-2">Analysis</th>
-                    <th className="table-head px-3 py-2">Type</th>
-                    <th className="table-head px-3 py-2">Location</th>
-                    <th className="table-head px-3 py-2 text-right">Pathways</th>
-                    <th className="table-head px-5 py-2 text-right">Created</th>
+                  <tr>
+                    <th>Assessment</th>
+                    <th>Type</th>
+                    <th>Pathways</th>
+                    <th>Status</th>
+                    <th>Created</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink-800/60">
+                <tbody>
                   {data.recent_analyses.map((analysis) => (
-                    <tr key={analysis.id} className="transition hover:bg-ink-850/40">
-                      <td className="px-5 py-3">
-                        <Link to={`/analyses/${analysis.id}`} className="text-slate-200 hover:text-moss-400">
-                          {analysis.title}
+                    <tr key={analysis.id}>
+                      <td>
+                        <Link to={`/assessments/${analysis.id}`} className="block max-w-[320px]">
+                          <span className="block truncate font-medium">{analysis.title}</span>
+                          <span className="block truncate text-[11px] text-[var(--text-3)]">
+                            {analysis.location}
+                          </span>
                         </Link>
                       </td>
-                      <td className="px-3 py-3 text-slate-400">{titleCase(analysis.intervention_type)}</td>
-                      <td className="px-3 py-3 text-slate-400">{analysis.location}</td>
-                      <td className="px-3 py-3 text-right font-mono text-slate-300">
-                        {analysis.pathway_count}
-                        <span className="text-slate-600"> / {analysis.supported_count} sup.</span>
+                      <td className="text-[11.5px] text-[var(--text-2)]">
+                        {categoryLabel(analysis.intervention_type)}
                       </td>
-                      <td className="px-5 py-3 text-right text-slate-500">{formatDate(analysis.created_at)}</td>
+                      <td className="num text-[11.5px]">
+                        {analysis.pathway_count}
+                        <span className="text-[var(--text-3)]"> / {analysis.supported_count}</span>
+                      </td>
+                      <td>
+                        <Badge tone={statusTone(analysis.status)}>{statusLabel(analysis.status)}</Badge>
+                      </td>
+                      <td className="text-[11px] text-[var(--text-3)]">
+                        {relativeTime(analysis.created_at)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-        </Panel>
+        </section>
 
-        <Panel title="Activity log">
-          {data.activity.length === 0 ? (
-            <EmptyState title="Quiet bench" detail="Activity appears as analyses, runs and reviews happen." />
-          ) : (
-            <ol className="space-y-0 px-5 py-3">
-              {data.activity.slice(0, 8).map((item) => (
-                <li key={item.id} className="relative border-l border-ink-700 py-2.5 pl-4">
-                  <span className="absolute -left-[3px] top-4 h-1.5 w-1.5 rounded-full bg-moss-500/70" />
-                  <div className="text-[11px] font-medium text-slate-300">{item.title}</div>
-                  <div className="mt-0.5 text-[10px] leading-relaxed text-slate-500">{item.detail}</div>
-                  <div className="mt-1 font-mono text-[9px] uppercase tracking-wider text-slate-600">
-                    {formatDateTime(item.created_at)}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Panel>
-      </div>
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-3">
-        <Panel className="lg:col-span-2" title="Integrity contract">
-          <div className="grid gap-3 p-5 sm:grid-cols-2">
-            {[
-              ["Real bibliographic records", "Sources are OpenAlex/Crossref metadata with DOIs; abstracts are labelled demo evidence."],
-              ["Labelled inference", "15 inferred bridges are visible, penalised and never presented as cited findings."],
-              ["Explainable ranking", "Every pathway exposes factor scores, conditions, counterevidence and next checks."],
-              ["Uncertainty shown", "Scenario medians carry p05–p95 bands; parameters are demo ranges, not local calibration."],
-            ].map(([title, detail]) => (
-              <div key={title} className="rounded-lg border border-ink-700/70 bg-ink-850/40 p-3">
-                <div className="text-xs font-medium text-slate-200">{title}</div>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{detail}</p>
+        <div className="space-y-4">
+          <section className="panel">
+            <SectionHeading title="Recent scenarios" hint="Seeded Monte Carlo runs" />
+            {data.recent_simulations.length === 0 ? (
+              <p className="text-xs text-[var(--text-3)]">No scenario runs recorded yet.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {data.recent_simulations.slice(0, 4).map((simulation) => (
+                  <Link
+                    key={simulation.id}
+                    to={`/scenario-lab?assessment=${simulation.analysis_id}`}
+                    className="block rounded-md px-2 py-1.5 transition hover:bg-[var(--surface-2)]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[11.5px] font-medium">{simulation.analysis_title}</span>
+                      <span className="num shrink-0 text-[10px] text-[var(--text-3)]">
+                        {simulation.iterations} draws
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-3)]">
+                      <span className="truncate">{simulation.scenario_label}</span>
+                      <span className="shrink-0">{relativeTime(simulation.created_at)}</span>
+                    </div>
+                  </Link>
+                ))}
               </div>
-            ))}
-          </div>
-        </Panel>
-        <Panel title="Runtime mode">
-          <div className="space-y-2 p-5">
-            {Object.entries(data.mode).map(([key, value]) => (
-              <div key={key} className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">{titleCase(key)}</span>
-                <Tag tone={key === "extraction" ? "moss" : "neutral"}>{value}</Tag>
-              </div>
-            ))}
-            <p className="pt-2 text-[10px] leading-relaxed text-slate-600">{data.data_notice}</p>
-          </div>
-        </Panel>
-      </div>
+            )}
+          </section>
 
-      <div className="mt-5 rounded-xl border border-ink-700/60 bg-ink-900/40 px-5 py-4">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[10px] uppercase tracking-wider text-slate-600">
-          <span>Score = rank index, not probability</span>
-          <span>Correlation ≠ causation</span>
-          <span>Pathways are hypotheses</span>
-          <span className="text-signal-violet">Inferred = unverified bridge</span>
+          <section className="panel">
+            <SectionHeading title="Workspace activity" hint="Persisted audit trail" />
+            {data.activity.length === 0 ? (
+              <p className="text-xs text-[var(--text-3)]">No recorded activity.</p>
+            ) : (
+              <ol className="space-y-2">
+                {data.activity.slice(0, 5).map((item) => (
+                  <li key={item.id} className="flex gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--border-strong)]" />
+                    <div className="min-w-0">
+                      <div className="truncate text-[11.5px] font-medium">{item.title}</div>
+                      <div className="text-[10.5px] text-[var(--text-3)]">
+                        {relativeTime(item.created_at)}
+                        {item.detail ? ` · ${item.detail}` : ""}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
         </div>
+      </div>
+
+      <div className="mt-4">
+        <InfoNote tone="amber">
+          <strong className="font-semibold">Demo workspace.</strong> {data.data_notice}
+        </InfoNote>
       </div>
     </div>
   );
