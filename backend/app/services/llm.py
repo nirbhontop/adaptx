@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from typing import Any
 
 import httpx
@@ -88,17 +89,73 @@ class LLMClient:
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
+
+        with self._client() as client:
+            data = self._post_with_retry(client, payload)
         try:
-            with self._client() as client:
-                response = client.post("/chat/completions", json=payload)
-                response.raise_for_status()
-                data = response.json()
-            return data["choices"][0]["message"]["content"]
-        except httpx.HTTPError as exc:
-            logger.warning("LLM provider request failed: %s", exc)
-            raise LLMUnavailable(f"LLM provider request failed: {exc}") from exc
+            content = data["choices"][0]["message"].get("content")
         except (KeyError, IndexError, TypeError) as exc:
-            raise LLMValidationError("Provider response did not match the chat-completions schema.") from exc
+            raise LLMValidationError(
+                "Provider response did not match the chat-completions schema."
+            ) from exc
+        if not isinstance(content, str) or not content.strip():
+            raise LLMValidationError(
+                "Provider returned an empty message. If this is a thinking model, "
+                "raise PARADOX_LLM_MAX_TOKENS so reasoning does not consume the whole budget."
+            )
+        return content
+
+    def _post_with_retry(
+        self, client: httpx.Client, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """POST chat/completions with one JSON-mode fallback and one throttling retry."""
+        attempt = 0
+        while True:
+            attempt += 1
+            try:
+                response = client.post("/chat/completions", json=payload)
+            except httpx.HTTPError as exc:
+                logger.warning("LLM provider connection failed: %s", exc)
+                raise LLMUnavailable(f"LLM provider connection failed: {exc}") from exc
+
+            if (
+                response.status_code == 400
+                and "response_format" in payload
+                and "response_format" in response.text.lower()
+            ):
+                # Some OpenAI-compatible providers (including Gemini) reject
+                # json_object mode. The prompt still demands JSON; parse defensively.
+                logger.info("Provider rejected response_format; retrying without it.")
+                payload = {k: v for k, v in payload.items() if k != "response_format"}
+                continue
+
+            if response.status_code in {429, 500, 502, 503, 504} and attempt <= 2:
+                delay = 2.0
+                retry_after = response.headers.get("retry-after")
+                if retry_after:
+                    try:
+                        delay = min(float(retry_after), 10.0)
+                    except ValueError:
+                        pass
+                logger.warning(
+                    "Provider returned %s; retrying in %.1fs.", response.status_code, delay
+                )
+                time.sleep(delay)
+                continue
+
+            try:
+                response.raise_for_status()
+            except httpx.HTTPStatusError as exc:
+                body = response.text[:300]
+                logger.warning("LLM provider request failed: %s %s", exc, body)
+                raise LLMUnavailable(
+                    f"LLM provider request failed with status {response.status_code}."
+                ) from exc
+
+            try:
+                return response.json()
+            except json.JSONDecodeError as exc:
+                raise LLMValidationError("Provider response was not JSON.") from exc
 
     def complete_json(self, system: str, user: str, *, temperature: float = 0.0) -> Any:
         content = self.complete(system, user, temperature=temperature, json_mode=True)

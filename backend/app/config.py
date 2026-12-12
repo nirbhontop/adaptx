@@ -60,7 +60,7 @@ class Settings:
     llm_api_key: str = os.getenv("PARADOX_LLM_API_KEY", "")
     llm_model: str = os.getenv("PARADOX_LLM_MODEL", "")
     llm_timeout_seconds: float = float(os.getenv("PARADOX_LLM_TIMEOUT_SECONDS", "60"))
-    llm_max_tokens: int = int(os.getenv("PARADOX_LLM_MAX_TOKENS", "1600"))
+    llm_max_tokens: int = int(os.getenv("PARADOX_LLM_MAX_TOKENS", "4096"))
 
     # Embeddings: "hash" is deterministic and offline; "sentence-transformers"
     # is optional and activates only when the package/model is installed.

@@ -131,7 +131,7 @@ def system_status(db: Session = Depends(get_db)) -> SystemStatus:
 
 
 @app.get("/api/system/modes", tags=["system"])
-def system_modes() -> dict[str, str | bool]:
+def system_modes() -> dict[str, str | bool | int]:
     return {
         "llm_mode": settings.llm_mode,
         "llm_configured": settings.llm_configured,

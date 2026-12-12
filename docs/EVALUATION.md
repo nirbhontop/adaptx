@@ -62,7 +62,7 @@ holdout.
 
 ## 2. Test suite
 
-`backend/tests` holds 19 tests covering:
+`backend/tests` holds 23 tests covering:
 
 - Health and system status.
 - Document listing, detail and 404 handling.
@@ -80,8 +80,8 @@ cd paradox/backend
 python -m pytest tests -q
 ```
 
-Latest run: **19 passed**. Note: in some PowerShell configurations pytest exits with code 1
-because of `NativeCommandError` wrapping while the report still reads `19 passed`; treat the
+Latest run: **23 passed**. Note: in some PowerShell configurations pytest exits with code 1
+because of `NativeCommandError` wrapping while the report still reads `23 passed`; treat the
 report line as authoritative and inspect stderr if the wrapper fires.
 
 ## 3. Pipeline behaviour observed in the demo workspace
@@ -124,7 +124,7 @@ Screenshots were not relied on as proof; DOM content and network responses were 
 | --- | --- |
 | External scientific validity | Not assessed — would require domain-expert adjudication of pathways |
 | Inter-rater reliability | Single reviewer; no kappa measured |
-| LLM extraction quality | Provider path wired and schema-validated, but untested without a configured endpoint |
+| LLM extraction quality | Provider path wired with JSON-mode fallback, one throttling retry and schema validation; run `scripts/check_llm.py` after configuring a key. No provider was available in the build environment, so live numbers are not reported. |
 | Provider answer grounding | Same limitation; local extractive mode is the tested path |
 | Site calibration | Demo ranges are estimates, not measurements |
 | Retrieval quality vs. ANN baseline | No benchmark of recall@k on a labelled query set |

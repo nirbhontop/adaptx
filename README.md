@@ -28,7 +28,7 @@ proven discovery, and the composite score is a **ranking index, not a probabilit
 - **Nepal research mode** — Kavre/Middle Hills forest-water, Karnali hydropower, Terai floodplain,
   Kathmandu urban heat and Gandaki watershed reference sites.
 - **Persistence** — SQLite by default; PostgreSQL supported through `PARADOX_DATABASE_URL`.
-- **Tests, benchmark, Docker, docs** — 19 backend tests, a 48-relationship curation benchmark and a
+- **Tests, benchmark, Docker, docs** — 23 backend tests, a 48-relationship curation benchmark and a
   single-image deployment path.
 
 > **Demo honesty:** bibliographic metadata and abstracts are real. Graph relationships were curated
@@ -102,6 +102,40 @@ Copy `.env.example` to `.env` at the repository root (or `backend/.env`). All se
 With no provider configured the app runs fully local: deterministic hash embeddings, rule-based
 draft extraction, extractive retrieval and the Monte Carlo engine.
 
+### Free OpenAI-compatible providers
+
+The provider client speaks the OpenAI chat-completions protocol, so any compatible endpoint works.
+These offer free tiers:
+
+| Provider | Base URL | Notes |
+| --- | --- | --- |
+| Google AI Studio (Gemini) | `https://generativelanguage.googleapis.com/v1beta/openai/` | Free-tier models `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.5-flash-lite`; per-project RPM/RPD limits; free-tier content may be used to improve Google products |
+| Groq | `https://api.groq.com/openai/v1` | Fast free tier; check the console for current model IDs |
+| Cerebras | `https://api.cerebras.ai/v1` | Free developer tier; check the console for current model IDs |
+| OpenRouter | `https://openrouter.ai/api/v1` | Models with a `:free` suffix; catalog changes often |
+| Ollama (local) | `http://localhost:11434/v1` | No key needed; use any non-empty value, model must be pulled first |
+
+Google AI Studio example (PowerShell):
+
+```powershell
+$env:PARADOX_LLM_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai/"
+$env:PARADOX_LLM_API_KEY="your-google-ai-studio-key"
+$env:PARADOX_LLM_MODEL="gemini-4-hydrogen"
+$env:PARADOX_LLM_MAX_TOKENS="4096"   # Gemini 4 always thinks; keep headroom
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Or put the same lines in `.env`. Verify without opening the UI:
+
+```powershell
+python scripts\check_llm.py
+```
+
+The script prints the model, elapsed time and a validated JSON object, and exits non-zero on a
+transport or shape failure. If a provider rejects JSON mode, the client retries once without
+`response_format` and parses the reply defensively. Throttling responses (429/5xx) get one retry.
+Provider answers still require a citation identifier or the app falls back to extractive mode.
+
 ---
 
 ## Repository layout
@@ -116,7 +150,7 @@ backend/
     models.py         SQLAlchemy schema
     schemas.py        Pydantic API contracts
     main.py           app factory, lifespan seeding, static frontend
-  tests/              19 tests: ingestion, extraction, UPD, simulation, API
+  tests/              23 tests: ingestion, extraction, UPD, simulation, API
 frontend/
   src/pages/          Dashboard, Analyses, NewAnalysis, AnalysisDetail, Evidence, Graph,
                       Assistant, Methods
@@ -124,6 +158,7 @@ frontend/
 scripts/
   build_demo_data.py        regenerate demo graph/source pack
   evaluate_benchmark.py     run the curation benchmark
+  check_llm.py              verify a configured provider end to end
 docs/
   ARCHITECTURE.md, METHODOLOGY.md, API.md, EVALUATION.md
 ```
@@ -140,7 +175,7 @@ cd ..
 python scripts\evaluate_benchmark.py --json reports\benchmark.json
 ```
 
-Latest run: **19 tests passed**; benchmark **48/48** documented relationships found with matching
+Latest run: **23 tests passed**; benchmark **48/48** documented relationships found with matching
 direction, DOI and verbatim abstract quote; **15/15** inference-class edges labelled as inferred;
 all six pathway invariants passed. This is a curation regression benchmark, not a claim of scientific
 truth. Details: [docs/EVALUATION.md](docs/EVALUATION.md).

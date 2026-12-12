@@ -18,6 +18,15 @@ def test_health_and_system_status(client):
     assert "hypotheses" in payload["disclaimer"].lower()
 
 
+def test_system_modes_mixed_types(client):
+    response = client.get("/api/system/modes")
+    assert response.status_code == 200
+    payload = response.json()
+    assert isinstance(payload["llm_configured"], bool)
+    assert isinstance(payload["max_pathway_hops"], int)
+    assert isinstance(payload["max_candidate_paths"], int)
+
+
 def test_dashboard_contract(client):
     response = client.get("/api/dashboard")
     assert response.status_code == 200
