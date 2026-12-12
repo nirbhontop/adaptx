@@ -370,7 +370,9 @@ def update_analysis(
     return _analysis_out(db, analysis, total, supported)
 
 
-@router.delete("/{analysis_id}", status_code=204, response_class=Response)
+@router.delete(
+    "/{analysis_id}", status_code=204, response_class=Response, response_model=None
+)
 def delete_analysis(analysis_id: str, db: Session = Depends(get_db)) -> None:
     analysis = db.get(Analysis, analysis_id)
     if analysis is None:

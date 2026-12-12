@@ -261,7 +261,9 @@ def ingest_document(
     return get_document(result.document.id, db)
 
 
-@router.delete("/{document_id}", status_code=204, response_class=Response)
+@router.delete(
+    "/{document_id}", status_code=204, response_class=Response, response_model=None
+)
 def delete_document(document_id: str, db: Session = Depends(get_db)) -> None:
     document = db.get(Document, document_id)
     if document is None:
