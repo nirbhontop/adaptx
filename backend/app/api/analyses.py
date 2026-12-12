@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -370,7 +370,7 @@ def update_analysis(
     return _analysis_out(db, analysis, total, supported)
 
 
-@router.delete("/{analysis_id}", status_code=204)
+@router.delete("/{analysis_id}", status_code=204, response_class=Response)
 def delete_analysis(analysis_id: str, db: Session = Depends(get_db)) -> None:
     analysis = db.get(Analysis, analysis_id)
     if analysis is None:
