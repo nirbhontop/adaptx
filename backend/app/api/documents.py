@@ -51,6 +51,10 @@ def _summary(document: Document, chunk_count: int, relationship_count: int) -> D
     excerpt = (document.abstract or "").strip()
     if len(excerpt) > 320:
         excerpt = excerpt[:317].rsplit(" ", 1)[0] + "..."
+    extraction = (document.document_metadata or {}).get("relationship_extraction", {})
+    if not isinstance(extraction, dict):
+        extraction = {}
+    default_mode = "curated-demo" if document.is_demo else "deterministic-local"
     return DocumentSummary(
         id=document.id,
         title=document.title,
@@ -68,6 +72,8 @@ def _summary(document: Document, chunk_count: int, relationship_count: int) -> D
         relationship_count=relationship_count,
         chunk_count=chunk_count,
         abstract_excerpt=excerpt,
+        extraction_mode=str(extraction.get("mode") or default_mode),
+        extraction_model=extraction.get("model"),
     )
 
 
@@ -149,6 +155,7 @@ async def ingest_document(
     venue: str | None = Form(default=None),
     doi: str | None = Form(default=None),
     abstract: str | None = Form(default=None),
+    use_llm: bool = Form(default=True),
     db: Session = Depends(get_db),
 ) -> DocumentDetail:
     author_list = [part.strip() for part in authors.split(",")] if authors else []
@@ -162,6 +169,7 @@ async def ingest_document(
             venue=venue,
             doi=doi,
             abstract=abstract,
+            use_llm=use_llm,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -170,7 +178,10 @@ async def ingest_document(
             id=f"act_{result.document.id}",
             kind="document_ingest",
             title=f"Ingested {result.document.title}",
-            detail=f"{result.chunk_count} chunks, {result.extracted_relationships} candidate relationships.",
+            detail=(
+                f"{result.chunk_count} chunks, {result.extracted_relationships} candidate relationships "
+                f"via {result.extraction_mode}."
+            ),
             entity_id=result.document.id,
         )
     )

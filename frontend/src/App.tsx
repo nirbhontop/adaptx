@@ -6,14 +6,16 @@ import Assistant from "./pages/Assistant";
 import Dashboard from "./pages/Dashboard";
 import Evidence from "./pages/Evidence";
 import Graph from "./pages/Graph";
+import Landing from "./pages/Landing";
 import Methods from "./pages/Methods";
 import NewAnalysis from "./pages/NewAnalysis";
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Landing />} />
       <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/analyses" element={<Analyses />} />
         <Route path="/analyses/new" element={<NewAnalysis />} />
         <Route path="/analyses/:id" element={<AnalysisDetail />} />
@@ -21,8 +23,8 @@ export default function App() {
         <Route path="/graph" element={<Graph />} />
         <Route path="/assistant" element={<Assistant />} />
         <Route path="/methods" element={<Methods />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

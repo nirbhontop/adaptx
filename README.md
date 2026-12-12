@@ -14,6 +14,8 @@ proven discovery, and the composite score is a **ranking index, not a probabilit
 
 - **Evidence library** — 31 real OpenAlex/Crossref metadata records with DOIs and abstracts.
   Upload PDF/TXT/Markdown/CSV; text is chunked with page anchors, embedded locally, and searched.
+  Uploads run provider extraction when an LLM is configured (deterministic rules otherwise), and
+  every extracted edge records its `extraction_method`.
 - **Evidence graph** — 93 nodes, 79 relationships, 15 explicitly labelled inferred bridges.
   Filter by node type, evidence class, confidence and inference status; inspect citations per edge.
 - **Unknown Pathway Discovery** — bounded simple-path search (default 5 hops, capped candidate set)
@@ -28,8 +30,16 @@ proven discovery, and the composite score is a **ranking index, not a probabilit
 - **Nepal research mode** — Kavre/Middle Hills forest-water, Karnali hydropower, Terai floodplain,
   Kathmandu urban heat and Gandaki watershed reference sites.
 - **Persistence** — SQLite by default; PostgreSQL supported through `PARADOX_DATABASE_URL`.
-- **Tests, benchmark, Docker, docs** — 24 backend tests, a 48-relationship curation benchmark and a
+- **Tests, benchmark, Docker, docs** — 28 backend tests, a 48-relationship curation benchmark and a
   single-image deployment path.
+
+Two surfaces share one design system:
+
+- **Public site** at `/` — the editorial introduction: live consequence receipt, honesty counters,
+  instruments, Nepal reference sites, quickstart and a “prove it’s live” provider check.
+- **Workbench** at `/dashboard` — analyses, scenario lab, evidence library, graph explorer,
+  assistant and methods. Both surfaces default to Field mode (light) and expose a Lab mode (dark)
+  toggle persisted in `localStorage` under `paradox-theme`.
 
 > **Demo honesty:** bibliographic metadata and abstracts are real. Graph relationships were curated
 > from abstracts and are **not expert-validated**; inferred edges are explicitly flagged. Records
@@ -62,7 +72,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The Vite dev server proxies `/api` to port 8000.
+Open http://localhost:5173. The public site is served at `/`; the workbench starts at `/dashboard`.
+The Vite dev server proxies `/api` to port 8000.
 
 ### Production-style single process
 
@@ -109,7 +120,7 @@ These offer free tiers:
 
 | Provider | Base URL | Notes |
 | --- | --- | --- |
-| Google AI Studio (Gemini) | `https://generativelanguage.googleapis.com/v1beta/openai/` | Free-tier models `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.5-flash-lite`; per-project RPM/RPD limits; free-tier content may be used to improve Google products |
+| Google AI Studio (Gemini) | `https://generativelanguage.googleapis.com/v1beta/openai/` | Free-tier access depends on the key; verified models include `gemini-3.5-flash`, `gemini-3.1-flash-lite`, `gemini-2.5-flash`; per-project RPM/RPD limits; free-tier content may be used to improve Google products |
 | Groq | `https://api.groq.com/openai/v1` | Fast free tier; check the console for current model IDs |
 | Cerebras | `https://api.cerebras.ai/v1` | Free developer tier; check the console for current model IDs |
 | OpenRouter | `https://openrouter.ai/api/v1` | Models with a `:free` suffix; catalog changes often |
@@ -120,7 +131,7 @@ Google AI Studio example (PowerShell):
 ```powershell
 $env:PARADOX_LLM_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai/"
 $env:PARADOX_LLM_API_KEY="your-google-ai-studio-key"
-$env:PARADOX_LLM_MODEL="gemini-4-hydrogen"
+$env:PARADOX_LLM_MODEL="gemini-3.5-flash"
 $env:PARADOX_LLM_MAX_TOKENS="4096"   # Gemini 4 always thinks; keep headroom
 python -m uvicorn app.main:app --reload --port 8000
 ```
@@ -150,9 +161,9 @@ backend/
     models.py         SQLAlchemy schema
     schemas.py        Pydantic API contracts
     main.py           app factory, lifespan seeding, static frontend
-  tests/              24 tests: ingestion, extraction, UPD, simulation, API
+  tests/              28 tests: ingestion, extraction, upload extraction, UPD, simulation, API
 frontend/
-  src/pages/          Dashboard, Analyses, NewAnalysis, AnalysisDetail, Evidence, Graph,
+  src/pages/          Landing, Dashboard, Analyses, NewAnalysis, AnalysisDetail, Evidence, Graph,
                       Assistant, Methods
   src/components/     layout, panels, badges, canvas force graph
 scripts/
@@ -175,7 +186,7 @@ cd ..
 python scripts\evaluate_benchmark.py --json reports\benchmark.json
 ```
 
-Latest run: **24 tests passed**; benchmark **48/48** documented relationships found with matching
+Latest run: **28 tests passed**; benchmark **48/48** documented relationships found with matching
 direction, DOI and verbatim abstract quote; **15/15** inference-class edges labelled as inferred;
 all six pathway invariants passed. This is a curation regression benchmark, not a claim of scientific
 truth. Details: [docs/EVALUATION.md](docs/EVALUATION.md).

@@ -161,6 +161,10 @@ function DocumentPanel({ document }: { document: DocumentDetail }) {
               <Tag tone="amber">no DOI</Tag>
             )}
             {document.is_demo ? <Tag tone="violet">demo metadata</Tag> : <Tag tone="blue">{document.source_type}</Tag>}
+            <Tag tone={document.extraction_mode === "llm-provider" ? "moss" : "neutral"}>
+              {document.extraction_mode}
+            </Tag>
+            {document.extraction_model ? <Tag tone="blue">{document.extraction_model}</Tag> : null}
             {document.is_demo ? <Tag>abstract only</Tag> : null}
           </div>
           <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-500">
@@ -237,6 +241,7 @@ function IngestForm({ onDone }: { onDone: (document: DocumentDetail) => void }) 
     venue: "",
     doi: "",
     abstract: "",
+    useLlm: true,
   });
 
   async function submit(event: React.FormEvent) {
@@ -256,6 +261,7 @@ function IngestForm({ onDone }: { onDone: (document: DocumentDetail) => void }) 
     if (form.venue) body.append("venue", form.venue);
     if (form.doi) body.append("doi", form.doi);
     if (form.abstract) body.append("abstract", form.abstract);
+    body.append("use_llm", form.useLlm ? "true" : "false");
     try {
       const document = await api.ingestDocument(body);
       onDone(document);
@@ -303,12 +309,24 @@ function IngestForm({ onDone }: { onDone: (document: DocumentDetail) => void }) 
           <textarea value={form.abstract} onChange={(event) => setForm({ ...form, abstract: event.target.value })} rows={2} className="input" />
         </div>
         {error ? <p className="text-[11px] text-signal-red sm:col-span-2 lg:col-span-3">{error}</p> : null}
+        <label className="flex items-start gap-2 text-[11px] text-slate-400 sm:col-span-2 lg:col-span-3">
+          <input
+            type="checkbox"
+            checked={form.useLlm}
+            onChange={(event) => setForm({ ...form, useLlm: event.target.checked })}
+            className="mt-0.5 accent-[#5fa887]"
+          />
+          <span>
+            Use the configured LLM for relationship extraction. Excerpts are verified against the source chunk;
+            when no provider is configured or the call fails, the conservative rule extractor runs instead.
+          </span>
+        </label>
         <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-3">
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? "Ingesting…" : "Ingest & index"}
           </button>
           <span className="text-[10px] text-slate-600">
-            Extraction is conservative: only explicit directional sentences become candidate relationships.
+            Every relationship keeps its source page, excerpt and extraction method.
           </span>
         </div>
       </form>

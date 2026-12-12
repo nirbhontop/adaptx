@@ -1,7 +1,10 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
+import { api } from "../lib/api";
+import type { SystemStatus } from "../lib/types";
 
 const navigation = [
-  { to: "/", label: "Overview", end: true, hint: "Workspace" },
+  { to: "/dashboard", label: "Overview", end: true, hint: "Workspace" },
   { to: "/analyses", label: "Analyses", hint: "Pathway discovery" },
   { to: "/graph", label: "Evidence graph", hint: "Temporal-spatial" },
   { to: "/evidence", label: "Library", hint: "Sources & ingestion" },
@@ -9,23 +12,129 @@ const navigation = [
   { to: "/methods", label: "Methods", hint: "Limits & integrity" },
 ];
 
-export default function Layout() {
+function readStoredTheme(): boolean {
+  try {
+    return localStorage.getItem("paradox-theme") === "lab";
+  } catch {
+    return false;
+  }
+}
+
+function ThemeToggle({
+  labMode,
+  onChange,
+  className = "",
+}: {
+  labMode: boolean;
+  onChange: (value: boolean) => void;
+  className?: string;
+}) {
   return (
-    <div className="min-h-screen">
-      <div className="mx-auto flex min-h-screen w-full max-w-[1500px]">
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-ink-700/60 px-5 py-6 lg:flex">
-          <NavLink to="/" className="group block">
+    <div
+      className={`inline-flex items-center gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 ${className}`}
+      role="group"
+      aria-label="Display mode"
+    >
+      {(
+        [
+          [false, "Field"],
+          [true, "Lab"],
+        ] as const
+      ).map(([value, label]) => {
+        const active = labMode === value;
+        return (
+          <button
+            key={label}
+            type="button"
+            onClick={() => onChange(value)}
+            aria-pressed={active}
+            aria-label={`${label} mode`}
+            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition ${
+              active
+                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: value ? "var(--tone-blue)" : "var(--tone-amber)" }}
+            />
+            <span className="hidden sm:inline">{label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function BrandMark({ small = false }: { small?: boolean }) {
+  const size = small ? "h-7 w-7" : "h-9 w-9";
+  return (
+    <div
+      className={`relative flex ${size} items-center justify-center rounded-lg border`}
+      style={{
+        borderColor: "color-mix(in srgb, var(--tone-moss) 32%, transparent)",
+        backgroundColor: "color-mix(in srgb, var(--tone-moss) 10%, transparent)",
+      }}
+    >
+      <svg
+        className={small ? "h-4 w-4" : "h-5 w-5"}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        style={{ color: "var(--tone-moss)" }}
+        aria-hidden
+      >
+        <circle cx="6" cy="6" r="2" fill="currentColor" />
+        <circle cx="18" cy="8" r="2" />
+        <circle cx="15" cy="18" r="2" style={{ stroke: "var(--tone-amber)" }} />
+        <path d="M8 6.6L16 7.6" />
+        <path d="M17 10L15.6 16" strokeDasharray="2.5 2.5" style={{ stroke: "var(--tone-amber)" }} />
+      </svg>
+    </div>
+  );
+}
+
+export default function Layout() {
+  const [status, setStatus] = useState<SystemStatus | null>(null);
+  const [labMode, setLabMode] = useState<boolean>(readStoredTheme);
+
+  useEffect(() => {
+    api
+      .systemStatus()
+      .then(setStatus)
+      .catch(() => setStatus(null));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", labMode);
+    try {
+      localStorage.setItem("paradox-theme", labMode ? "lab" : "field");
+    } catch {
+      /* storage may be unavailable */
+    }
+  }, [labMode]);
+
+  const providerAttached = status?.llm_mode === "provider";
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="mx-auto flex min-h-screen w-full max-w-[1560px]">
+        <aside className="hidden w-[264px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-6 lg:flex">
+          <NavLink to="/dashboard" className="group block">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-moss-600/50 bg-moss-600/10">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-                  <circle cx="12" cy="12" r="8.2" stroke="#7fb69a" strokeWidth="1.3" />
-                  <circle cx="12" cy="12" r="3.2" stroke="#7fb69a" strokeWidth="1.3" />
-                  <path d="M12 3.8v3M12 17.2v3M3.8 12h3M17.2 12h3" stroke="#5fa887" strokeWidth="1.2" strokeLinecap="round" />
-                </svg>
-              </div>
+              <BrandMark />
               <div>
-                <div className="font-display text-lg tracking-wide text-slate-100">PARADOX</div>
-                <div className="font-mono text-[9px] uppercase tracking-[0.24em] text-moss-400/80">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-sm font-semibold tracking-[0.18em]">
+                    PARADOX
+                  </span>
+                  <span className="rounded bg-moss/10 px-1.5 py-0.5 font-mono text-[10px] text-[var(--tone-moss)]">
+                    v0.1
+                  </span>
+                </div>
+                <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--text-muted)]">
                   consequence workbench
                 </div>
               </div>
@@ -39,15 +148,15 @@ export default function Layout() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `group flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition ${
+                  `group flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-sm transition ${
                     isActive
-                      ? "bg-moss-600/10 text-moss-400"
-                      : "text-slate-400 hover:bg-ink-850 hover:text-slate-200"
+                      ? "border-moss/25 bg-moss/10 text-[var(--tone-moss)]"
+                      : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                   }`
                 }
               >
-                <span>{item.label}</span>
-                <span className="font-mono text-[9px] uppercase tracking-wider text-slate-600 group-hover:text-slate-500">
+                <span className="font-medium">{item.label}</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
                   {item.hint}
                 </span>
               </NavLink>
@@ -57,44 +166,88 @@ export default function Layout() {
           <div className="mt-auto space-y-3 pt-8">
             <div className="panel-flat p-3">
               <div className="eyebrow mb-1.5">Research mode</div>
-              <p className="text-xs leading-relaxed text-slate-400">
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Hypotheses only. No pathway is a measured discovery or a probability.
               </p>
             </div>
-            <div className="px-1 font-mono text-[9px] uppercase tracking-[0.18em] text-slate-600">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                Display
+              </span>
+              <ThemeToggle labMode={labMode} onChange={setLabMode} />
+            </div>
+            <div className="px-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
               Nepal demo workspace · v0.1
             </div>
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex items-center justify-between border-b border-ink-700/60 bg-ink-950/85 px-5 py-3 backdrop-blur lg:px-8">
-            <div className="flex items-center gap-3 lg:hidden">
-              <span className="font-display text-base tracking-wide">PARADOX</span>
+          <header
+            className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-4 py-3 backdrop-blur-md sm:px-5 lg:px-10"
+            style={{ backgroundColor: "color-mix(in srgb, var(--bg-canvas) 86%, transparent)" }}
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <NavLink to="/dashboard" className="flex items-center gap-2 lg:hidden">
+                <BrandMark small />
+                <span className="font-mono text-sm font-semibold tracking-[0.16em]">PARADOX</span>
+              </NavLink>
+              <div className="hidden items-center gap-4 lg:flex">
+                <NavLink
+                  to="/"
+                  className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
+                >
+                  ← Public site
+                </NavLink>
+                <span className="h-3.5 w-px bg-[var(--border-hairline)]" />
+                <span className="text-xs text-[var(--text-secondary)]">
+                  Climate evidence workbench
+                </span>
+              </div>
             </div>
-            <nav className="hidden items-center gap-5 lg:flex lg:opacity-0 lg:pointer-events-none">
-              <span className="text-sm text-slate-400">Climate evidence workbench</span>
-            </nav>
-            <div className="flex items-center gap-3">
-              <span className="hidden items-center gap-2 rounded-full border border-ink-600 bg-ink-900 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-400 sm:flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-moss-400 animate-pulse-soft" />
-                deterministic local mode
-              </span>
+
+            <div className="flex items-center gap-2 sm:gap-3">
+              <ThemeToggle labMode={labMode} onChange={setLabMode} className="lg:hidden" />
+              <NavLink
+                to="/assistant"
+                className="hidden items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] sm:flex"
+                title={status?.llm_model ?? undefined}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    providerAttached ? "animate-pulse-soft" : ""
+                  }`}
+                  style={{
+                    backgroundColor: providerAttached
+                      ? "var(--tone-green)"
+                      : "var(--tone-amber)",
+                  }}
+                />
+                <span className="max-w-[180px] truncate">
+                  {status
+                    ? providerAttached
+                      ? `provider · ${status.llm_model ?? "configured"}`
+                      : "deterministic local"
+                    : "checking mode"}
+                </span>
+              </NavLink>
               <NavLink to="/analyses/new" className="btn-primary !px-3 !py-1.5 text-xs">
                 New analysis
               </NavLink>
             </div>
           </header>
 
-          <nav className="flex gap-1 overflow-x-auto border-b border-ink-700/50 px-4 py-2 lg:hidden">
+          <nav className="flex gap-1 overflow-x-auto border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 lg:hidden">
             {navigation.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `whitespace-nowrap rounded-md px-3 py-1.5 text-xs ${
-                    isActive ? "bg-moss-600/15 text-moss-400" : "text-slate-400"
+                  `whitespace-nowrap rounded-full border px-3 py-1.5 text-xs transition ${
+                    isActive
+                      ? "border-moss/25 bg-moss/10 font-medium text-[var(--tone-moss)]"
+                      : "border-transparent text-[var(--text-secondary)]"
                   }`
                 }
               >
@@ -103,15 +256,22 @@ export default function Layout() {
             ))}
           </nav>
 
-          <main className="flex-1 px-5 py-6 lg:px-8 lg:py-8">
-            <Outlet />
+          <main className="flex-1 px-4 py-6 sm:px-5 lg:px-10 lg:py-9">
+            <div className="mx-auto w-full max-w-[1280px]">
+              <Outlet />
+            </div>
           </main>
 
-          <footer className="border-t border-ink-700/50 px-5 py-4 lg:px-8">
-            <p className="max-w-4xl text-[11px] leading-relaxed text-slate-600">
-              PARADOX surfaces evidence-linked hypotheses for expert review. Bibliographic metadata is real;
-              demo graph relationships are curated and not expert-validated. Inferred edges are labelled.
-            </p>
+          <footer className="border-t border-[var(--border-hairline)] px-4 py-4 sm:px-5 lg:px-10">
+            <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-1.5 font-mono text-[10px] leading-relaxed text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                PARADOX · evidence-linked hypotheses for expert review. Demo graph relationships are
+                curated, not expert-validated; inferred edges are labelled.
+              </span>
+              <span className="shrink-0 uppercase tracking-[0.16em]">
+                Score = rank index, not probability
+              </span>
+            </div>
           </footer>
         </div>
       </div>

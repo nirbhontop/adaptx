@@ -36,6 +36,9 @@ class IngestResult:
     document: Document
     chunk_count: int
     extracted_relationships: int
+    extraction_mode: str
+    extraction_model: str | None = None
+    llm_failures: int = 0
 
 
 def _clean_text(text: str) -> str:
@@ -183,6 +186,7 @@ def ingest_upload(
     doi: str | None = None,
     abstract: str | None = None,
     is_demo: bool = False,
+    use_llm: bool = True,
 ) -> IngestResult:
     raw, extension = _read_upload(file)
     digest = _sha256(raw)
@@ -252,25 +256,53 @@ def ingest_upload(
         )
     db.flush()
 
-    # Automatic extraction is intentionally conservative. It records only
-    # sentence patterns with an explicit directional cue and always keeps the
-    # original sentence and page reference.
-    from .extraction import extract_relationships_from_chunks
+    # Extraction is provider-backed when configured, with a deterministic
+    # sentence-pattern fallback. Every edge keeps its source chunk and method.
+    from .extraction import extract_relationships_from_chunks, extract_relationships_with_llm
 
-    extracted = extract_relationships_from_chunks(db, document)
+    extraction_mode = "deterministic-local"
+    extraction_model: str | None = None
+    llm_failures = 0
+    extracted: list[Relationship] = []
+    if use_llm and settings.llm_configured and chunks:
+        stats: dict[str, int] = {}
+        extracted = extract_relationships_with_llm(db, document, stats=stats)
+        attempts = stats.get("attempts", 0)
+        llm_failures = stats.get("failures", 0)
+        if attempts > 0 and llm_failures < attempts:
+            extraction_mode = "llm-provider"
+            extraction_model = settings.llm_model
+        else:
+            extracted = extract_relationships_from_chunks(db, document)
+            extraction_mode = "deterministic-local-fallback"
+    else:
+        extracted = extract_relationships_from_chunks(db, document)
+    document.document_metadata = {
+        **(document.document_metadata or {}),
+        "relationship_extraction": {
+            "mode": extraction_mode,
+            "model": extraction_model,
+            "llm_failures": llm_failures,
+            "relationship_count": len(extracted),
+        },
+    }
     document.ingestion_status = "ready"
     db.commit()
     db.refresh(document)
     logger.info(
-        "Ingested document %s (%s chunks, %s candidate relationships)",
+        "Ingested document %s (%s chunks, %s candidate relationships, mode=%s)",
         document.id,
         len(chunks),
         len(extracted),
+        extraction_mode,
     )
     return IngestResult(
         document=document,
         chunk_count=len(chunks),
         extracted_relationships=len(extracted),
+        extraction_mode=extraction_mode,
+        extraction_model=extraction_model,
+        llm_failures=llm_failures,
     )
 
 

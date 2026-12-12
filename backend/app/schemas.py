@@ -33,6 +33,8 @@ class DocumentSummary(ORMModel):
     relationship_count: int = 0
     chunk_count: int = 0
     abstract_excerpt: str = ""
+    extraction_mode: str = "curated-demo"
+    extraction_model: str | None = None
 
 
 class ChunkOut(ORMModel):
@@ -289,6 +291,7 @@ class RagResponse(BaseModel):
     mode: str
     citations: list[RagCitation]
     caveat: str
+    provider_model: str | None = None
 
 
 # ---------------------------------------------------------------------------

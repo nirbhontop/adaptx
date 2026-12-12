@@ -39,12 +39,16 @@ Example `/api/system/status`:
 | --- | --- | --- |
 | GET | `/api/documents` | List documents. Query: `search`, `source_type`, `demo_only`. |
 | GET | `/api/documents/{id}` | Document detail with chunks and extracted relationships. |
-| POST | `/api/documents/ingest` | Multipart upload. Fields: `file` (required), `title`, `authors` (comma-separated), `year`, `venue`, `doi`, `abstract`. Returns 201. |
+| POST | `/api/documents/ingest` | Multipart upload. Fields: `file` (required), `title`, `authors` (comma-separated), `year`, `venue`, `doi`, `abstract`, `use_llm` (bool, default `true`). Returns 201. |
 | DELETE | `/api/documents/{id}` | Remove document; relationships keep history with `source_document_removed: true`. Returns 204. |
 
 Supported upload types: `.pdf`, `.txt`, `.md`, `.csv`. Uploads are chunked, embedded, and
 conservatively mined for candidate relationships. Extracted edges always carry the source
-sentence and page.
+sentence and page. When an OpenAI-compatible provider is configured and `use_llm` is true, the
+provider proposes relationships against the chunk text; excerpts are verified against the source
+before storage. If the provider fails, ingestion falls back to the deterministic rule extractor.
+`DocumentSummary.extraction_mode` reports `llm-provider`, `deterministic-local` or `curated-demo`,
+and `extraction_model` names the model when one was used.
 
 List response:
 
@@ -64,7 +68,9 @@ List response:
       "ingestion_status": "ready",
       "relationship_count": 4,
       "chunk_count": 1,
-      "abstract_excerpt": "..."
+      "abstract_excerpt": "...",
+      "extraction_mode": "deterministic-local",
+      "extraction_model": null
     }
   ]
 }
@@ -160,8 +166,9 @@ Body:
 
 Local mode returns quotations from retrieved chunks with document IDs. Provider mode requires a
 citation identifier in the model output or falls back to extractive mode. The response includes
-`mode`, `answer`, `caveat`, and `citations` with `chunk_id`, `document_id`, `document_title`,
-`authors`, `year`, `doi`, `page`, `excerpt`, `score`.
+`mode`, `answer`, `caveat`, `provider_model` (present when a provider answered), and `citations`
+with `chunk_id`, `document_id`, `document_title`, `authors`, `year`, `doi`, `page`, `excerpt`,
+`score`.
 
 ## Simulation
 
@@ -212,7 +219,7 @@ plus `pareto_keys` (non-dominated set), `objective_labels` and `trade_off_summar
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/dashboard` | Metrics, recent analyses, top pathways, activity feed, Nepal sites, data notice, runtime modes. |
+| GET | `/api/dashboard` | Metrics, recent analyses, top pathways, activity feed, Nepal sites, data notice, runtime modes. `mode` includes `extraction`, `llm_model`, `embedding`, `database`, `demo_data`. |
 
 ## Errors
 

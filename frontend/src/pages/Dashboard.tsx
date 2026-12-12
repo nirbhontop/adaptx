@@ -7,10 +7,10 @@ import { ClassificationBadge, Tag } from "../components/Badges";
 import { EmptyState, ErrorBanner, Loading, PageHeader, Panel } from "../components/Panels";
 
 const toneRing: Record<string, string> = {
-  positive: "text-signal-green",
-  warning: "text-signal-amber",
-  critical: "text-signal-red",
-  neutral: "text-slate-200",
+  positive: "text-[var(--tone-green)]",
+  warning: "text-[var(--tone-amber)]",
+  critical: "text-[var(--tone-red)]",
+  neutral: "text-[var(--text-primary)]",
 };
 
 export default function Dashboard() {
@@ -36,7 +36,7 @@ export default function Dashboard() {
         title="Unknown consequences, surfaced with receipts."
         description="A climate-intervention research bench: retrieve evidence, traverse a labelled relationship graph, discover candidate pathways, then stress-test alternatives under uncertainty."
         actions={
-          <Link to="/analyses/new" className="btn-ember">
+          <Link to="/analyses/new" className="btn-primary">
             Start an analysis
           </Link>
         }
@@ -46,7 +46,11 @@ export default function Dashboard() {
         {data.metrics.map((metric) => (
           <div key={metric.key} className="panel p-4 animate-rise">
             <div className="eyebrow mb-1.5">{metric.label}</div>
-            <div className={`font-display text-3xl ${toneRing[metric.tone] ?? "text-slate-200"}`}>
+            <div
+              className={`font-mono text-3xl font-semibold tracking-tight ${
+                toneRing[metric.tone] ?? "text-[var(--text-primary)]"
+              }`}
+            >
               {metric.value}
             </div>
             <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">{metric.hint}</p>

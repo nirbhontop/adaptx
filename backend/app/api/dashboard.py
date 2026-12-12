@@ -208,6 +208,7 @@ def dashboard(db: Session = Depends(get_db)) -> DashboardResponse:
         ),
         mode={
             "extraction": settings.llm_mode,
+            "llm_model": settings.llm_model or "not configured",
             "embedding": settings.embedding_mode,
             "database": "sqlite" if settings.is_sqlite else "postgresql",
             "demo_data": "enabled" if settings.demo_data_enabled else "disabled",

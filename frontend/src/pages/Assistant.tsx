@@ -37,7 +37,7 @@ export default function Assistant() {
       <PageHeader
         eyebrow="Evidence assistant"
         title="Answers bound to retrieved passages."
-        description="Local mode is extractive: it retrieves the closest indexed chunks and quotes them with citations. It does not synthesize a novel causal conclusion when no provider is configured."
+        description="When a provider is configured, the answer is synthesized only from retrieved passages and rejected unless it cites chunk identifiers. Otherwise the assistant stays extractive: quotation-only, no novel causal conclusion."
       />
 
       <ErrorBanner message={error} />
@@ -95,6 +95,7 @@ export default function Assistant() {
                   actions={
                     <div className="flex gap-1.5">
                       <Tag tone="moss">{result.mode}</Tag>
+                      {result.provider_model ? <Tag tone="blue">{result.provider_model}</Tag> : null}
                       <Tag>{result.citations.length} citations</Tag>
                     </div>
                   }

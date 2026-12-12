@@ -15,6 +15,8 @@ export interface DocumentSummary {
   relationship_count: number;
   chunk_count: number;
   abstract_excerpt: string;
+  extraction_mode: string;
+  extraction_model: string | null;
 }
 
 export interface ChunkOut {
@@ -243,6 +245,7 @@ export interface RagResponse {
   mode: string;
   citations: RagCitation[];
   caveat: string;
+  provider_model: string | null;
 }
 
 export interface DashboardMetric {

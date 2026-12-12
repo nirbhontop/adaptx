@@ -646,9 +646,16 @@ def extract_relationships_from_chunks(db: Session, document: Document) -> list[R
 
 
 def extract_relationships_with_llm(
-    db: Session, document: Document, chunk_ids: list[str] | None = None
+    db: Session,
+    document: Document,
+    chunk_ids: list[str] | None = None,
+    stats: dict[str, int] | None = None,
 ) -> list[Relationship]:
     """Optional structured extraction. Rejects quotations not present in the chunk."""
+    if stats is None:
+        stats = {}
+    stats.setdefault("attempts", 0)
+    stats.setdefault("failures", 0)
     if not settings.llm_configured:
         return []
     client = get_llm_client()
@@ -657,6 +664,7 @@ def extract_relationships_with_llm(
         query = query.filter(Chunk.id.in_(chunk_ids))
     created: list[Relationship] = []
     for chunk in query.order_by(Chunk.chunk_index).limit(20).all():
+        stats["attempts"] += 1
         prompt = (
             "Extract only explicit relationships from the passage. Each excerpt must be an exact substring "
             "of the passage. Separate association, correlation, causal evidence and mechanism inference. "
@@ -672,6 +680,7 @@ def extract_relationships_with_llm(
             )
             parsed = LLMRelationshipList.model_validate(raw)
         except (LLMUnavailable, LLMValidationError, ValidationError, ValueError) as exc:
+            stats["failures"] += 1
             logger.warning("LLM relationship extraction skipped for chunk %s: %s", chunk.id, exc)
             continue
         for item in parsed.relationships:

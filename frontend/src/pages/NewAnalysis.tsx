@@ -69,7 +69,7 @@ export default function NewAnalysis() {
       <PageHeader
         eyebrow="New analysis"
         title="Describe an intervention, inspect the extraction."
-        description="The first pass is deterministic and local: keyword rules map your description to a supported intervention category, ecosystems, variables and assumptions. Nothing is run until you review the draft."
+        description="The first pass uses the configured model when one is available and falls back to deterministic keyword rules. Nothing is run until you review the draft."
       />
 
       <ErrorBanner message={error} />

@@ -62,10 +62,12 @@ holdout.
 
 ## 2. Test suite
 
-`backend/tests` holds 24 tests covering:
+`backend/tests` holds 28 tests covering:
 
 - Health, system status and the mixed-type modes contract.
 - Document listing, detail and 404 handling.
+- Upload extraction: deterministic rules, provider success with verified excerpts, provider failure
+  fallback, and `use_llm=false` ignoring a configured provider.
 - Graph filtering, node detail and gap output.
 - Analysis extraction, creation, run, pathway listing, review transitions.
 - RAG query citation shape.
@@ -81,8 +83,8 @@ cd paradox/backend
 python -m pytest tests -q
 ```
 
-Latest run: **24 passed**. Note: in some PowerShell configurations pytest exits with code 1
-because of `NativeCommandError` wrapping while the report still reads `24 passed`; treat the
+Latest run: **28 passed**. Note: in some PowerShell configurations pytest exits with code 1
+because of `NativeCommandError` wrapping while the report still reads `28 passed`; treat the
 report line as authoritative and inspect stderr if the wrapper fires.
 
 ## 3. Pipeline behaviour observed in the demo workspace
@@ -109,15 +111,20 @@ other way," not only produce plausible chains.
 
 The built frontend was exercised in a live browser against the running API:
 
-- Dashboard metrics, recent analyses, Nepal site cards.
+- Public site at `/`: live consequence receipt from `/api/analyses/{id}/pathways`, Field/Lab
+  toggle, Nepal site switching, quickstart tabs and the provider check button.
+- Workbench at `/dashboard`: metrics, recent analyses, Nepal site cards.
 - Analysis detail: pathways, score decomposition, review actions, scenario lab, comparison.
-- Evidence library: list, detail, upload.
+- Evidence library: list, detail, upload with extraction-mode provenance.
 - Graph explorer: canvas render, filters, node detail, gap panel.
-- Evidence assistant: query and citation display.
+- Evidence assistant: query, provider model display and citation display.
 - Methods page.
 
-Pages rendered with no uncaught console errors after the hook-order fix in `AnalysisDetail.tsx`.
-Screenshots were not relied on as proof; DOM content and network responses were checked.
+All workbench routes (`/dashboard`, `/analyses`, `/analyses/new`, analysis detail, `/evidence`,
+`/graph`, `/assistant`, `/methods`) were checked after the Field/Lab restyle: correct page headings,
+no horizontal overflow at a 912 px viewport, no uncaught console errors, and no low-contrast text
+flags in either mode. Screenshots were not relied on as proof because the test browser window was
+not visible; DOM content, computed styles and network responses were checked instead.
 
 ## 5. Not evaluated
 
@@ -126,7 +133,7 @@ Screenshots were not relied on as proof; DOM content and network responses were 
 | External scientific validity | Not assessed — would require domain-expert adjudication of pathways |
 | Inter-rater reliability | Single reviewer; no kappa measured |
 | Provider answer grounding | Structurally tested: bracket-citation check with one corrective re-ask, then extractive fallback. Claim-level correctness still needs source review |
-| Relationship-level LLM extraction | Service exists and is schema-validated, but uploads use the deterministic rule extractor by default |
+| Relationship-level LLM extraction | Implemented and unit-tested with excerpt verification and rule fallback; scientific quality of extracted edges is not assessed |
 | Site calibration | Demo ranges are estimates, not measurements |
 | Retrieval quality vs. ANN baseline | No benchmark of recall@k on a labelled query set |
 | Scale | 31 documents; no load test at thousands of chunks |
@@ -151,6 +158,10 @@ related models, but not the Gemini 4 family; availability depends on the key's t
 Live application checks with Gemini active:
 
 - `POST /api/analyses/extract` returned `extraction_mode: llm-provider` with a validated draft.
+- `POST /api/documents/ingest` with `use_llm=true` returned extraction provenance
+  `llm-provider` / `gemini-3.5-flash` and four excerpt-verified candidate relationships; the same
+  file with `use_llm=false` used `deterministic-local` and produced two relationships. Cleanup
+  returned the library to its pre-check counts (31 documents, 79 relationships).
 - `POST /api/rag/query` returned `provider-grounded` with sentence-level chunk ids on retry.
 - When retrieved passages did not answer the question, the model answered "insufficient
   evidence" and still cited the passage — the intended behaviour.

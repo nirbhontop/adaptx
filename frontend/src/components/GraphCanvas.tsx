@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import type { GraphEdge, NodeOut } from "../lib/types";
-import { nodeTypeTone } from "../lib/format";
 
 interface GraphCanvasProps {
   nodes: NodeOut[];
@@ -14,6 +13,45 @@ interface Position {
   y: number;
   vx: number;
   vy: number;
+}
+
+interface GraphPalette {
+  nodes: Record<string, string>;
+  label: string;
+  edgePositive: string;
+  edgeNegative: string;
+  edgeInferred: string;
+  selected: string;
+}
+
+const NODE_TYPES = [
+  "intervention",
+  "mechanism",
+  "variable",
+  "ecosystem",
+  "outcome",
+  "population",
+  "sector",
+  "location",
+];
+
+function readPalette(): GraphPalette {
+  const styles = getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: string) =>
+    styles.getPropertyValue(name).trim() || fallback;
+  const nodes: Record<string, string> = {};
+  for (const type of NODE_TYPES) {
+    nodes[type] = read(`--node-${type}`, "#5b6b7a");
+  }
+  nodes.default = read("--node-default", "#5b6b7a");
+  return {
+    nodes,
+    label: read("--graph-label", "rgba(82, 93, 104, 0.9)"),
+    edgePositive: read("--graph-edge-positive", "rgba(45, 106, 79, 0.34)"),
+    edgeNegative: read("--graph-edge-negative", "rgba(179, 64, 47, 0.32)"),
+    edgeInferred: read("--graph-edge-inferred", "rgba(109, 79, 163, 0.42)"),
+    selected: read("--graph-selected", "rgba(217, 119, 6, 0.9)"),
+  };
 }
 
 const TYPE_ORDER: Record<string, number> = {
@@ -41,9 +79,18 @@ export default function GraphCanvas({ nodes, edges, selectedId, onSelect }: Grap
 
     let width = 0;
     let height = 0;
+    let palette = readPalette();
     const pixelRatio = window.devicePixelRatio || 1;
     let frame = 0;
     let running = true;
+
+    const themeObserver = new MutationObserver(() => {
+      palette = readPalette();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
     function resize() {
       const rect = canvas!.getBoundingClientRect();
@@ -161,11 +208,10 @@ export default function GraphCanvas({ nodes, edges, selectedId, onSelect }: Grap
         context!.lineTo(b.x, b.y);
         if (edge.is_inferred) {
           context!.setLineDash([4, 4]);
-          context!.strokeStyle = "rgba(167, 148, 224, 0.34)";
+          context!.strokeStyle = palette.edgeInferred;
         } else {
           context!.setLineDash([]);
-          context!.strokeStyle =
-            edge.polarity < 0 ? "rgba(217, 123, 123, 0.26)" : "rgba(127, 182, 154, 0.24)";
+          context!.strokeStyle = edge.polarity < 0 ? palette.edgeNegative : palette.edgePositive;
         }
         context!.lineWidth = 0.6 + edge.confidence * 1.1;
         context!.stroke();
@@ -178,11 +224,11 @@ export default function GraphCanvas({ nodes, edges, selectedId, onSelect }: Grap
         if (!position) continue;
         const baseRadius = 4 + Math.min(9, (degree.get(node.id) ?? 0) * 1.1);
         const radius = node.id === hoverRef.current || node.id === selectedId ? baseRadius + 3 : baseRadius;
-        const color = nodeTypeTone(node.node_type);
+        const color = palette.nodes[node.node_type] ?? palette.nodes.default;
         if (node.id === selectedId) {
           context!.beginPath();
           context!.arc(position.x, position.y, radius + 6, 0, Math.PI * 2);
-          context!.strokeStyle = "rgba(233, 163, 91, 0.85)";
+          context!.strokeStyle = palette.selected;
           context!.lineWidth = 1.4;
           context!.stroke();
         }
@@ -199,7 +245,7 @@ export default function GraphCanvas({ nodes, edges, selectedId, onSelect }: Grap
           node.node_type === "intervention";
         if (showLabel) {
           context!.font = "9px 'JetBrains Mono', monospace";
-          context!.fillStyle = "rgba(226, 232, 240, 0.82)";
+          context!.fillStyle = palette.label;
           context!.textAlign = "center";
           const label =
             node.label.length > 30 ? `${node.label.slice(0, 28)}…` : node.label;
@@ -254,33 +300,40 @@ export default function GraphCanvas({ nodes, edges, selectedId, onSelect }: Grap
       window.clearInterval(warmup);
       window.clearTimeout(stopWarmup);
       observer.disconnect();
+      themeObserver.disconnect();
       canvas.removeEventListener("mousemove", pointer);
       canvas.removeEventListener("click", handleClick);
     };
   }, [nodes, edges, selectedId, onSelect]);
 
   return (
-    <div className="relative h-[600px] w-full overflow-hidden rounded-xl border border-ink-700/70 bg-ink-950/60">
+    <div className="relative h-[600px] w-full overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--graph-canvas)]">
       <canvas ref={canvasRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-ink-700/80 bg-ink-950/85 px-2.5 py-2 backdrop-blur">
-        <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">
+      <div className="graph-overlay pointer-events-none absolute left-3 top-3 rounded-md px-2.5 py-2">
+        <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)]">
           {nodes.length} nodes · {edges.length} edges
         </div>
         <div className="mt-1 space-y-0.5">
           {["intervention", "mechanism", "outcome", "ecosystem"].map((type) => (
-            <div key={type} className="flex items-center gap-1.5 text-[9px] text-slate-500">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: nodeTypeTone(type) }} />
+            <div
+              key={type}
+              className="flex items-center gap-1.5 text-[9px] text-[var(--text-muted)]"
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: `var(--node-${type})` }}
+              />
               {type}
             </div>
           ))}
-          <div className="flex items-center gap-1.5 text-[9px] text-slate-500">
+          <div className="flex items-center gap-1.5 text-[9px] text-[var(--text-muted)]">
             <span className="h-px w-3 border-t border-dashed border-signal-violet" />
             inferred edge
           </div>
         </div>
       </div>
       {hoveredLabel ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 max-w-sm rounded-md border border-ink-700/80 bg-ink-950/90 px-2.5 py-1.5 text-[10px] text-slate-300 backdrop-blur">
+        <div className="graph-overlay pointer-events-none absolute bottom-3 left-3 max-w-sm rounded-md px-2.5 py-1.5 text-[10px] text-[var(--text-secondary)]">
           {hoveredLabel}
         </div>
       ) : null}

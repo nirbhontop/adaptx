@@ -124,6 +124,7 @@ def query_evidence(db: Session, request: RagRequest) -> RagResponse:
                 mode="provider-grounded",
                 citations=citations,
                 caveat="Provider output was citation-checked structurally, but every claim still needs source review.",
+                provider_model=settings.llm_model,
             )
         except Exception as exc:
             logger.warning("Grounded LLM answer unavailable; returning extractive mode: %s", exc)
