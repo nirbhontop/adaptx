@@ -76,3 +76,17 @@ def test_empty_content_raises_validation_error(monkeypatch: pytest.MonkeyPatch) 
 
     with pytest.raises(LLMValidationError, match="empty message"):
         client.complete("system", "user", json_mode=True)
+
+
+def test_single_element_array_is_unwrapped(monkeypatch: pytest.MonkeyPatch) -> None:
+    wrapped = '[{"finding": "reduced yield", "direction": "decrease", "stated_limitation": "x"}]'
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return _ok(wrapped)
+
+    client = LLMClient()
+    monkeypatch.setattr(client, "_client", lambda: _client_with(handler))
+
+    data = client.complete_json("system", "user")
+    assert isinstance(data, dict)
+    assert data["direction"] == "decrease"

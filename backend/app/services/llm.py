@@ -33,14 +33,21 @@ def _extract_json(text: str) -> Any:
     if stripped.startswith("```"):
         stripped = re.sub(r"^```(?:json)?\s*", "", stripped, flags=re.IGNORECASE)
         stripped = re.sub(r"\s*```$", "", stripped)
+
+    def _normalize(value: Any) -> Any:
+        # Some models wrap the requested object in a single-element list.
+        if isinstance(value, list) and len(value) == 1 and isinstance(value[0], dict):
+            return value[0]
+        return value
+
     try:
-        return json.loads(stripped)
+        return _normalize(json.loads(stripped))
     except json.JSONDecodeError:
         start = stripped.find("{")
         end = stripped.rfind("}")
         if start >= 0 and end > start:
             try:
-                return json.loads(stripped[start : end + 1])
+                return _normalize(json.loads(stripped[start : end + 1]))
             except json.JSONDecodeError as exc:
                 raise LLMValidationError("Provider returned malformed JSON.") from exc
         raise LLMValidationError("Provider did not return JSON.")

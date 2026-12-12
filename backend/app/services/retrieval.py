@@ -99,14 +99,24 @@ def query_evidence(db: Session, request: RagRequest) -> RagResponse:
                 f"{citation.page or 'page unknown'}: {citation.excerpt}"
                 for citation in citations
             )
-            answer = client.complete(
+            system_prompt = (
                 "You are an evidence-bound scientific assistant. Answer only from the supplied passages. "
                 "Every factual sentence must end with one or more source ids in square brackets. "
                 "If the passages do not answer the question, say that the evidence is insufficient. "
-                "Do not create titles, DOIs, quotations or numeric values.",
-                f"QUESTION: {request.query}\n\nPASSAGES:\n{evidence_block}",
-                temperature=0.0,
+                "Do not create titles, DOIs, quotations or numeric values."
             )
+            user_prompt = f"QUESTION: {request.query}\n\nPASSAGES:\n{evidence_block}"
+            answer = client.complete(system_prompt, user_prompt, temperature=0.0)
+            if not re.search(r"\[[a-zA-Z0-9_\-]+\]", answer):
+                # One corrective re-ask; some models drop bracket markers on the first pass.
+                answer = client.complete(
+                    system_prompt,
+                    user_prompt
+                    + "\n\nRewrite the answer. Every factual sentence MUST end with the exact "
+                    "bracketed chunk id from the passages, for example [chk_abc123]. "
+                    "Do not omit the brackets.",
+                    temperature=0.0,
+                )
             if not re.search(r"\[[a-zA-Z0-9_\-]+\]", answer):
                 raise LLMValidationError("Answer did not include source identifiers.")
             return RagResponse(

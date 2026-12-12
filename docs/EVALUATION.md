@@ -62,9 +62,9 @@ holdout.
 
 ## 2. Test suite
 
-`backend/tests` holds 23 tests covering:
+`backend/tests` holds 24 tests covering:
 
-- Health and system status.
+- Health, system status and the mixed-type modes contract.
 - Document listing, detail and 404 handling.
 - Graph filtering, node detail and gap output.
 - Analysis extraction, creation, run, pathway listing, review transitions.
@@ -72,6 +72,7 @@ holdout.
 - Simulation determinism (same seed → same medians) and bounds.
 - Pareto frontier monotonicity and seed reproducibility.
 - Seed idempotency (running twice does not duplicate rows).
+- Provider client: JSON-mode fallback, 429 retry, empty-content error, single-element array unwrap.
 
 Run:
 
@@ -80,8 +81,8 @@ cd paradox/backend
 python -m pytest tests -q
 ```
 
-Latest run: **23 passed**. Note: in some PowerShell configurations pytest exits with code 1
-because of `NativeCommandError` wrapping while the report still reads `23 passed`; treat the
+Latest run: **24 passed**. Note: in some PowerShell configurations pytest exits with code 1
+because of `NativeCommandError` wrapping while the report still reads `24 passed`; treat the
 report line as authoritative and inspect stderr if the wrapper fires.
 
 ## 3. Pipeline behaviour observed in the demo workspace
@@ -124,17 +125,40 @@ Screenshots were not relied on as proof; DOM content and network responses were 
 | --- | --- |
 | External scientific validity | Not assessed — would require domain-expert adjudication of pathways |
 | Inter-rater reliability | Single reviewer; no kappa measured |
-| LLM extraction quality | Provider path wired with JSON-mode fallback, one throttling retry and schema validation; run `scripts/check_llm.py` after configuring a key. No provider was available in the build environment, so live numbers are not reported. |
-| Provider answer grounding | Same limitation; local extractive mode is the tested path |
+| Provider answer grounding | Structurally tested: bracket-citation check with one corrective re-ask, then extractive fallback. Claim-level correctness still needs source review |
+| Relationship-level LLM extraction | Service exists and is schema-validated, but uploads use the deterministic rule extractor by default |
 | Site calibration | Demo ranges are estimates, not measurements |
 | Retrieval quality vs. ANN baseline | No benchmark of recall@k on a labelled query set |
 | Scale | 31 documents; no load test at thousands of chunks |
 | Docker image | Files present; image build not executed in this environment |
 
-These are stated so a reader can distinguish "tested and passing" from "designed and
-untested."
+## 6. Provider verification (12 December 2026)
 
-## 6. Suggested next evaluation steps
+Four free OpenAI-compatible endpoints were tested against the real client path with
+`scripts/check_llm.py` (one JSON extraction, schema-validated). Keys were supplied for local
+testing and stored only in the gitignored `.env`.
+
+| Provider | Model | Latency | Result |
+| --- | --- | --- | --- |
+| Google AI Studio | `gemini-3.5-flash` | 4.8 s | pass |
+| Groq | `openai/gpt-oss-120b` | 1.6 s | pass |
+| OpenRouter | `nvidia/nemotron-3.5-lightning:free` | 22.4 s | pass (after upstream 429 on a Gemma free route) |
+| NVIDIA NIM | `nvidia/nemotron-3.5-lightning-30b-a3b` | 16.6 s | pass |
+
+The Google key exposed `gemini-3.5-flash`, `gemini-3.1-flash-lite`, `gemini-2.5-flash` and
+related models, but not the Gemini 4 family; availability depends on the key's tier.
+
+Live application checks with Gemini active:
+
+- `POST /api/analyses/extract` returned `extraction_mode: llm-provider` with a validated draft.
+- `POST /api/rag/query` returned `provider-grounded` with sentence-level chunk ids on retry.
+- When retrieved passages did not answer the question, the model answered "insufficient
+  evidence" and still cited the passage — the intended behaviour.
+- If the provider drops citation markers twice, retrieval falls back to extractive quotations.
+
+This confirms the wiring, not the scientific quality of provider output.
+
+## 7. Suggested next evaluation steps
 
 1. Independent curation of a held-out relationship set by someone who did not build the graph,
    then report precision/recall of edge extraction against it.

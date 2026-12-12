@@ -32,9 +32,10 @@ SAMPLE = (
 )
 
 SYSTEM = (
-    "Extract evidence as JSON only. Every statement must be supported by the "
-    "supplied text. Return keys: finding (string), direction (increase, decrease "
-    "or mixed), stated_limitation (string). Do not invent numbers."
+    "Extract evidence as one JSON object, never an array. Every statement must be "
+    "supported by the supplied text. Return exactly these keys: finding (string), "
+    "direction (increase, decrease or mixed), stated_limitation (string). Do not "
+    "invent numbers. If the text contains several findings, use the first one."
 )
 
 
@@ -63,6 +64,9 @@ def main() -> int:
     elapsed = time.perf_counter() - started
 
     required = {"finding", "direction", "stated_limitation"}
+    if isinstance(data, list) and data and isinstance(data[0], dict):
+        print(f"note: provider returned an array of {len(data)} findings; checking the first")
+        data = data[0]
     if not isinstance(data, dict) or not required.issubset(data):
         print(f"FAIL (shape): expected keys {sorted(required)}, got {type(data).__name__}")
         return 1

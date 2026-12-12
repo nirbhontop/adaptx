@@ -28,7 +28,7 @@ proven discovery, and the composite score is a **ranking index, not a probabilit
 - **Nepal research mode** — Kavre/Middle Hills forest-water, Karnali hydropower, Terai floodplain,
   Kathmandu urban heat and Gandaki watershed reference sites.
 - **Persistence** — SQLite by default; PostgreSQL supported through `PARADOX_DATABASE_URL`.
-- **Tests, benchmark, Docker, docs** — 23 backend tests, a 48-relationship curation benchmark and a
+- **Tests, benchmark, Docker, docs** — 24 backend tests, a 48-relationship curation benchmark and a
   single-image deployment path.
 
 > **Demo honesty:** bibliographic metadata and abstracts are real. Graph relationships were curated
@@ -150,7 +150,7 @@ backend/
     models.py         SQLAlchemy schema
     schemas.py        Pydantic API contracts
     main.py           app factory, lifespan seeding, static frontend
-  tests/              23 tests: ingestion, extraction, UPD, simulation, API
+  tests/              24 tests: ingestion, extraction, UPD, simulation, API
 frontend/
   src/pages/          Dashboard, Analyses, NewAnalysis, AnalysisDetail, Evidence, Graph,
                       Assistant, Methods
@@ -175,7 +175,7 @@ cd ..
 python scripts\evaluate_benchmark.py --json reports\benchmark.json
 ```
 
-Latest run: **23 tests passed**; benchmark **48/48** documented relationships found with matching
+Latest run: **24 tests passed**; benchmark **48/48** documented relationships found with matching
 direction, DOI and verbatim abstract quote; **15/15** inference-class edges labelled as inferred;
 all six pathway invariants passed. This is a curation regression benchmark, not a claim of scientific
 truth. Details: [docs/EVALUATION.md](docs/EVALUATION.md).
